@@ -355,7 +355,9 @@ add_action( 'template_redirect', 'field_and_vine_redirect_listed_project' );
 /**
  * Lets the theme's blocks show an entry's field through the block binding
  * source "field-and-vine/entry", with the field's key as "key", such as
- * {"key":"fv_setting"}. Fields with choices show their labels.
+ * {"key":"fv_setting"}. Fields with choices show their labels. The key
+ * "fv_card_tag" gives the tag a gallery card shows, from
+ * field_and_vine_entry_tag().
  */
 function field_and_vine_register_entry_binding() {
 	if ( ! function_exists( 'register_block_bindings_source' ) ) {
@@ -371,6 +373,9 @@ function field_and_vine_register_entry_binding() {
 				$post_id = isset( $block_instance->context['postId'] ) ? (int) $block_instance->context['postId'] : get_the_ID();
 				if ( ! $post_id || ( ! is_post_publicly_viewable( $post_id ) && ! current_user_can( 'read_post', $post_id ) ) ) {
 					return '';
+				}
+				if ( 'fv_card_tag' === $key ) {
+					return field_and_vine_entry_tag( $post_id );
 				}
 				return field_and_vine_entry_field( $key, $post_id );
 			},

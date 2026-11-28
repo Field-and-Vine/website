@@ -3,66 +3,1485 @@ Theme Name: Field and Vine
 Theme URI: https://field-vine.com/
 Author: Field and Vine
 Author URI: https://field-vine.com/
-Description: Block theme for field-vine.com, started from Twenty Twenty-Five.
+Description: Block theme for field-vine.com. It carries the Screen Brand Standards and the Website Design Standards: the brand palette, Newsreader and Manrope served from the theme, the header, the charcoal footer, the components and the site's page patterns.
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Version: 0.1.0
+Version: 0.2.0
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: field-and-vine
 */
 
 /*
- * Link styles
- * https://github.com/WordPress/gutenberg/issues/42319
+ * The design tokens (colors, type, spacing, widths) live in theme.json. This
+ * stylesheet holds what theme.json cannot express: states, components and
+ * the page patterns' layouts. Colors and sizes come from the presets.
  */
-a {
-	text-decoration-thickness: 1px !important;
-	text-underline-offset: .1em;
+
+:root {
+	--fv-ivory: var(--wp--preset--color--ivory);
+	--fv-warm-ivory: var(--wp--preset--color--warm-ivory);
+	--fv-white: var(--wp--preset--color--white);
+	--fv-charcoal: var(--wp--preset--color--charcoal);
+	--fv-bronze: var(--wp--preset--color--bronze);
+	--fv-deep-bronze: var(--wp--preset--color--deep-bronze);
+	--fv-light-sage: var(--wp--preset--color--light-sage);
+	--fv-light-bronze: var(--wp--preset--color--light-bronze);
+	--fv-hover-charcoal: var(--wp--preset--color--hover-charcoal);
+	--fv-field-border: var(--wp--preset--color--field-border);
+	--fv-rule: var(--wp--custom--rule);
+	--fv-rule-dark: var(--wp--custom--rule-on-charcoal);
+	--fv-radius: var(--wp--custom--radius);
+	--fv-s1: var(--wp--preset--spacing--10);
+	--fv-s2: var(--wp--preset--spacing--20);
+	--fv-s3: var(--wp--preset--spacing--30);
+	--fv-s4: var(--wp--preset--spacing--40);
+	--fv-s5: var(--wp--preset--spacing--50);
+	--fv-section: var(--wp--preset--spacing--section);
+	--fv-sans: var(--wp--preset--font-family--manrope);
+	--fv-serif: var(--wp--preset--font-family--newsreader-headings);
+
+	/* Colors that change on charcoal; see .has-charcoal-background-color. */
+	--fv-label: var(--fv-deep-bronze);
+	--fv-accent: var(--fv-bronze);
+	--fv-focus: var(--fv-charcoal);
+	--fv-divider: var(--fv-rule);
 }
 
-/* Focus styles */
-:where(.wp-site-blocks *:focus) {
-	outline-width: 2px;
-	outline-style: solid;
+.has-charcoal-background-color {
+	--fv-label: var(--fv-light-sage);
+	--fv-accent: var(--fv-light-bronze);
+	--fv-focus: var(--fv-light-sage);
+	--fv-divider: var(--fv-rule-dark);
 }
 
-/* Increase the bottom margin on submenus, so that the outline is visible. */
-.wp-block-navigation .wp-block-navigation-submenu .wp-block-navigation-item:not(:last-child) {
-	margin-bottom: 3px;
+html {
+	scroll-padding-top: 112px;
 }
 
-/* Increase the outline offset on the parent menu items, so that the outline does not touch the text. */
-.wp-block-navigation .wp-block-navigation-item .wp-block-navigation-item__content {
-	outline-offset: 4px;
+body {
+	-webkit-font-smoothing: antialiased;
+	overflow-x: clip;
 }
 
-/* Remove outline offset from the submenus, otherwise the outline is visible outside the submenu container. */
-.wp-block-navigation .wp-block-navigation-item ul.wp-block-navigation__submenu-container .wp-block-navigation-item__content {
-	outline-offset: 0;
+/* The header, page and footer meet without gaps; sections set their own spacing. */
+.wp-site-blocks > * {
+	margin-block: 0;
 }
 
-/*
- * Progressive enhancement to reduce widows and orphans
- * https://github.com/WordPress/gutenberg/issues/55190
- */
-h1, h2, h3, h4, h5, h6, blockquote, caption, figcaption, p {
+h1, h2, h3, h4 {
+	text-wrap: balance;
+}
+
+p, figcaption, blockquote {
 	text-wrap: pretty;
 }
 
-/*
- * Change the position of the more block on the front, by making it a block level element.
- * https://github.com/WordPress/gutenberg/issues/65934
-*/
-.more-link {
-	display: block;
+img {
+	max-width: 100%;
+	height: auto;
 }
 
 /*
- * Prevents unnecessary scrollbars while handling long lines of preformatted text.
- * https://core.trac.wordpress.org/ticket/63875
+ * The patterns' containers lay their children out with their own gaps, so
+ * WordPress's flow-layout margins between children are removed here, with
+ * enough weight to apply in the editor too. Rules further down that add a
+ * margin to a particular child use at least the same weight.
  */
-:where(pre) {
-	overflow-x: auto;
+:root :is(.fv-grid-3, .fv-cards, .fv-listings, .fv-feature, .fv-stack, .fv-panel, .fv-panel-text, .fv-panel-item, .fv-places, .fv-stages, .fv-stage, .fv-split, .fv-split-text, .fv-story, .fv-story-text, .fv-story-part, .fv-facts, .fv-fact, .fv-contact, .fv-contact-details, .fv-detail, .fv-card-body, .is-style-fv-card, .fv-point, .fv-head, .fv-head-title, .fv-intro-row, .fv-invitation-card, .fv-opening, .fv-opening-panel, .fv-strip-items, .fv-strip-item, .fv-footer-columns, .fv-footer-columns > *, .fv-footer-base, .fv-footer-end, .fv-header-bar, .fv-header-tools, .fv-ways, .fv-link-row) > * {
+	margin-block: 0;
+}
+
+/* ---------- States: focus, links and hover ---------- */
+
+:where(.wp-site-blocks) :focus-visible {
+	outline: 2px solid var(--fv-focus);
+	outline-offset: 1px;
+}
+
+a {
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+
+/* A link within text is underlined in the text color at rest, and its underline turns bronze on hover. */
+a:hover {
+	text-decoration-color: var(--fv-accent);
+}
+
+/* Links that sit without an underline gain it on hover, in bronze. */
+.fv-header a,
+.fv-footer a,
+.is-style-fv-arrow a,
+.fv-strip-link a,
+.fv-ways a,
+.fv-contact-details a,
+.wp-block-post-title a,
+.wp-block-heading a {
+	text-decoration: none;
+}
+
+.fv-header a:hover,
+.fv-footer a:hover,
+.is-style-fv-arrow a:hover,
+.fv-ways a:hover,
+.fv-contact-details a:hover {
+	text-decoration: underline;
+	text-decoration-color: var(--fv-accent);
+	text-decoration-thickness: 1px;
+}
+
+/* Text 24px and larger turns bronze on hover. */
+.wp-block-heading a:hover,
+.wp-block-post-title a:hover {
+	color: var(--fv-accent);
+}
+
+/* ---------- Components: buttons ---------- */
+
+.wp-element-button,
+.wp-block-button__link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.wp-block-button.is-style-outline > .wp-block-button__link {
+	background: transparent;
+	color: var(--fv-charcoal);
+	border: 1px solid var(--fv-charcoal);
+	padding: 0 24px;
+}
+
+.wp-block-button.is-style-outline > .wp-block-button__link:hover {
+	background: var(--fv-charcoal);
+	color: var(--fv-ivory);
+}
+
+.has-charcoal-background-color .wp-block-button:not(.is-style-outline) > .wp-block-button__link {
+	background: var(--fv-ivory);
+	border-color: var(--fv-ivory);
+	color: var(--fv-charcoal);
+}
+
+/* ---------- Components: form fields ---------- */
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+select,
+textarea {
+	font: 400 16px/1.4 var(--fv-sans);
+	color: var(--fv-charcoal);
+	background: var(--fv-white);
+	border: 1px solid var(--fv-field-border);
+	border-radius: var(--fv-radius);
+	padding: 12px;
+	min-height: 48px;
+	box-sizing: border-box;
+}
+
+textarea {
+	min-height: 140px;
+	resize: vertical;
+}
+
+label {
+	font: 500 13px/1.4 var(--fv-sans);
+	letter-spacing: 0.04em;
+	color: var(--fv-charcoal);
+}
+
+/* A field's label sits above it, 6px apart. */
+label:has(+ input, + select, + textarea) {
+	display: block;
+	margin-bottom: 6px;
+}
+
+/* ---------- Components: labels, arrow links, tags, numbers ---------- */
+
+.is-style-fv-label {
+	font-family: var(--fv-sans);
+	font-size: var(--wp--preset--font-size--label);
+	font-weight: 500;
+	line-height: 1.4;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--fv-label);
+}
+
+.is-style-fv-arrow {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 1.4;
+}
+
+.is-style-fv-arrow a::after {
+	content: "→";
+	display: inline-block;
+	margin-left: var(--fv-s1);
+	color: var(--fv-accent);
+}
+
+.fv-tag {
+	display: block;
+	width: fit-content;
+	align-self: flex-start;
+	background: var(--fv-ivory);
+	color: var(--fv-charcoal);
+	border: 1px solid var(--fv-rule);
+	border-radius: var(--fv-radius);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1;
+	padding: 7px 10px;
+	margin-block: 0;
+	margin-inline: 0 !important;
+}
+
+.fv-number {
+	font-family: var(--fv-serif);
+	font-size: 34px;
+	line-height: 1;
+	color: var(--fv-accent);
+}
+
+/* ---------- Components: cards ---------- */
+
+.is-style-fv-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	background: var(--fv-white);
+	color: var(--fv-charcoal);
+	border: 1px solid var(--wp--custom--card-border);
+	border-radius: var(--fv-radius);
+	overflow: hidden;
+}
+
+.is-style-fv-card > * {
+	margin-block: 0;
+}
+
+.is-style-fv-card > .wp-block-image,
+.is-style-fv-card > .wp-block-post-featured-image {
+	margin: 0;
+}
+
+.is-style-fv-card > .wp-block-image img,
+.is-style-fv-card > .wp-block-post-featured-image img {
+	display: block;
+	width: 100%;
+	border-radius: 0;
+}
+
+.is-style-fv-card > .fv-tag {
+	position: absolute;
+	left: 14px;
+	top: 14px;
+}
+
+.is-style-fv-card:not(:has(> .wp-block-image img, > .wp-block-post-featured-image img)) > .fv-tag {
+	position: static;
+	margin: var(--fv-s3) var(--fv-s3) 0;
+}
+
+.fv-card-body {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	flex: 1;
+	padding: var(--fv-s3);
+}
+
+.fv-card-body > * {
+	margin-block: 0;
+}
+
+.fv-card-body .is-style-fv-label {
+	font-size: 12px;
+}
+
+.is-style-fv-card .wp-block-heading,
+.is-style-fv-card .wp-block-post-title {
+	font-size: var(--wp--preset--font-size--card-title);
+	line-height: 1.25;
+	margin: 0;
+}
+
+/* The card's title link covers the card, so the whole card is one link. */
+.is-style-fv-card :is(.wp-block-heading, .wp-block-post-title) a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.is-style-fv-card:has(:is(.wp-block-heading, .wp-block-post-title) a):hover :is(.wp-block-heading, .wp-block-post-title) a {
+	color: var(--fv-bronze);
+}
+
+.is-style-fv-card:has(:is(.wp-block-heading, .wp-block-post-title) a:focus-visible) {
+	outline: 2px solid var(--fv-focus);
+	outline-offset: 1px;
+}
+
+.is-style-fv-card :is(.wp-block-heading, .wp-block-post-title) a:focus-visible {
+	outline: none;
+}
+
+.is-style-fv-card .wp-block-post-excerpt__excerpt,
+.is-style-fv-card .wp-block-post-excerpt {
+	margin: 0;
+}
+
+/* Numbered cards. */
+.fv-point {
+	background: var(--fv-ivory);
+	border: 1px solid var(--fv-rule);
+	border-radius: var(--fv-radius);
+	padding: var(--fv-s4) var(--fv-s3);
+}
+
+.fv-point > * {
+	margin-block: 0;
+}
+
+.fv-point > .fv-number {
+	margin-top: 0;
+	padding-bottom: var(--fv-s2);
+	margin-bottom: var(--fv-s2);
+	border-bottom: 1px solid var(--fv-rule);
+}
+
+.fv-point > .wp-block-heading {
+	font-size: 22px;
+	margin-bottom: var(--fv-s1);
+}
+
+.fv-point > .is-style-fv-arrow {
+	margin-top: var(--fv-s2);
+}
+
+.has-warm-ivory-background-color .fv-point {
+	background: var(--fv-ivory);
+}
+
+.fv-nothing-listed {
+	background: var(--fv-warm-ivory);
+}
+
+/* ---------- Layout: the page frame and sections ---------- */
+
+.fv-main,
+.fv-main > .wp-block-post-content,
+.fv-main > * {
+	margin-block: 0;
+}
+
+.fv-content > .fv-section,
+.fv-content > .fv-opening,
+.fv-content > .fv-strip,
+.fv-main > .fv-section,
+.fv-main > .wp-block-post-content > * {
+	margin-block-start: 0;
+	margin-block-end: 0;
+}
+
+.fv-section {
+	padding-block: var(--fv-section);
+}
+
+/* Neighboring sections on the same background share one gap. */
+.fv-section:not(.has-background) + .fv-section:not(.has-background),
+.fv-section.has-warm-ivory-background-color + .fv-section.has-warm-ivory-background-color,
+.fv-section.has-charcoal-background-color + .fv-section.has-charcoal-background-color {
+	padding-block-start: 0;
+}
+
+/* A page's intro sits close to the section it introduces. */
+.fv-intro {
+	padding-block: var(--fv-s4) var(--fv-s3);
+}
+
+.fv-intro + .fv-section:not(.has-background),
+.fv-intro + .fv-content > .fv-section:first-child:not(.has-background) {
+	padding-block-start: var(--fv-s3);
+}
+
+.fv-intro + .fv-content > .fv-section.has-background:first-child {
+	margin-block-start: var(--fv-s3);
+}
+
+.fv-intro > .is-style-fv-label {
+	margin-block-end: var(--fv-s2);
+}
+
+.fv-intro-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--fv-s3) var(--fv-s5);
+	align-items: flex-end;
+	justify-content: space-between;
+}
+
+.fv-intro-row > * {
+	margin-block: 0;
+}
+
+.fv-intro-row > .wp-block-heading {
+	max-width: 720px;
+}
+
+.fv-intro-line {
+	max-width: 460px;
+}
+
+.fv-intro > * + * {
+	margin-block-start: 0;
+}
+
+.fv-entry-intro .wp-block-post-title {
+	margin: 0;
+}
+
+.fv-link-row {
+	margin-block-start: var(--fv-s3);
+	gap: var(--fv-s2) var(--fv-s4);
+}
+
+/* Section heading: label and heading, with a line beside them. */
+.fv-head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--fv-s2) var(--fv-s4);
+	justify-content: space-between;
+	align-items: flex-end;
+	border-bottom: 1px solid var(--fv-divider);
+	padding-bottom: var(--fv-s2);
+	margin-block: 0 var(--fv-s3);
+}
+
+.fv-head > *,
+.fv-head-title > * {
+	margin-block: 0;
+}
+
+.fv-head-title > .is-style-fv-label {
+	margin-block-end: var(--fv-s2);
+}
+
+.fv-head-line {
+	max-width: 420px;
+}
+
+.fv-section > .is-style-fv-arrow {
+	margin-block-start: var(--fv-s3);
+}
+
+/* Grids. Flow layout's gaps between children are replaced by the grid's. */
+.fv-grid-3,
+.fv-cards,
+.fv-listings {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--fv-s3);
+	margin-block: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.fv-grid-3 > *,
+.fv-cards > *,
+.fv-listings > * {
+	margin-block: 0;
+}
+
+.fv-cards > li {
+	display: flex;
+}
+
+.fv-cards > li > .is-style-fv-card {
+	flex: 1;
+}
+
+/* Listings and the "Nothing listed?" card share one grid. */
+.fv-listings > .wp-block-query,
+.fv-listings > .wp-block-query > .fv-cards {
+	display: contents;
+}
+
+.fv-query-grid,
+.fv-query-feature + .fv-query-grid {
+	margin-block-start: var(--fv-s3);
+}
+
+.fv-query-feature + .fv-query-grid:not(:has(li)) {
+	display: none;
+}
+
+/* One large card beside two stacked cards. */
+.fv-feature,
+.fv-query-feature .fv-cards {
+	display: grid;
+	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	gap: var(--fv-s3);
+}
+
+.fv-feature > * {
+	margin-block: 0;
+}
+
+.fv-stack {
+	display: grid;
+	gap: var(--fv-s3);
+}
+
+.fv-stack > * {
+	margin-block: 0;
+}
+
+.fv-query-feature .fv-cards > li:first-child {
+	grid-row: span 2;
+}
+
+/* The lead card's photo fills the height the two stacked cards set. */
+.fv-card-lead > .wp-block-image,
+.fv-query-feature .fv-cards > li:first-child .wp-block-post-featured-image {
+	position: relative;
+	flex: 1;
+	min-height: 360px;
+}
+
+.fv-card-lead > .wp-block-image img,
+.fv-query-feature .fv-cards > li:first-child .wp-block-post-featured-image img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100% !important;
+	aspect-ratio: auto !important;
+	object-fit: cover;
+}
+
+.fv-card-lead > .fv-card-body,
+.fv-query-feature .fv-cards > li:first-child .fv-card-body {
+	flex: 0;
+}
+
+.fv-query-feature .fv-cards > li:not(:first-child) .wp-block-post-featured-image img {
+	aspect-ratio: 16 / 9 !important;
+}
+
+/* Photo panel on charcoal. */
+.fv-panel {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	border-radius: var(--fv-radius);
+	overflow: hidden;
+}
+
+.fv-panel > * {
+	margin-block: 0;
+}
+
+.fv-panel-photo {
+	margin: 0;
+}
+
+.fv-panel-photo img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	min-height: 380px;
+	object-fit: cover;
+	border-radius: 0;
+}
+
+.fv-panel-text {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--fv-s4);
+	padding: var(--fv-s4) var(--fv-s5) var(--fv-s4) var(--fv-s4);
+}
+
+.fv-panel-text > * {
+	margin-block: 0;
+}
+
+.fv-panel-item {
+	display: flex;
+	flex-direction: column;
+	gap: var(--fv-s1);
+}
+
+.fv-panel-item > * {
+	margin-block: 0;
+}
+
+.fv-panel-item > .is-style-fv-label {
+	font-size: 12px;
+	margin: 0;
+}
+
+.fv-places {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: var(--fv-s3) var(--fv-s4);
+}
+
+.fv-places > .fv-panel-item {
+	margin: 0;
+	border-top: 1px solid var(--fv-rule-dark);
+	padding-top: var(--fv-s2);
+}
+
+/* Numbered stages on charcoal. */
+.fv-stages {
+	display: grid;
+	margin: 0;
+}
+
+.fv-stage {
+	display: grid;
+	grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.3fr);
+	gap: var(--fv-s3);
+	align-items: baseline;
+	padding: var(--fv-s3) 0;
+	border-top: 1px solid var(--fv-rule-dark);
+	margin: 0;
+}
+
+.fv-stage > * {
+	margin: 0;
+}
+
+.fv-stage > .fv-number {
+	font-size: 30px;
+}
+
+.fv-stage > .wp-block-heading {
+	font-size: var(--wp--preset--font-size--card-title);
+}
+
+/* Photo-and-text split. */
+.fv-split {
+	display: grid;
+	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	gap: var(--fv-s5);
+	align-items: center;
+}
+
+.fv-split.fv-split-flip {
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.fv-split > * {
+	margin: 0;
+}
+
+.fv-split img {
+	display: block;
+	width: 100%;
+}
+
+.fv-split-text,
+.fv-story-text,
+.fv-story-part {
+	display: flex;
+	flex-direction: column;
+	gap: var(--fv-s3);
+}
+
+.fv-split-text > *,
+.fv-story-text > *,
+.fv-story-part > * {
+	margin: 0;
+}
+
+.fv-split-text > .is-style-fv-label,
+.fv-story-part > .is-style-fv-label {
+	margin-block-end: calc(var(--fv-s2) - var(--fv-s3));
+}
+
+/* Project and Listing pages: photos, facts and story. */
+.fv-gallery.wp-block-gallery {
+	display: grid !important;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--fv-s2) !important;
+	margin: 0;
+}
+
+.fv-gallery.wp-block-gallery > .wp-block-image {
+	width: auto !important;
+	margin: 0 !important;
+}
+
+.fv-gallery.wp-block-gallery > .wp-block-image img {
+	width: 100%;
+	height: 100% !important;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	border-radius: var(--fv-radius);
+}
+
+.fv-gallery.wp-block-gallery > .wp-block-image:first-child {
+	grid-column: 1 / -1;
+}
+
+.fv-gallery.wp-block-gallery > .wp-block-image:first-child img {
+	aspect-ratio: 2 / 1;
+}
+
+.fv-facts {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	border-top: 1px solid var(--fv-rule);
+	border-bottom: 1px solid var(--fv-rule);
+	margin-block: var(--fv-s4) 0;
+}
+
+.fv-fact {
+	padding: var(--fv-s2) var(--fv-s3) var(--fv-s2) 0;
+	margin: 0;
+}
+
+.fv-fact > * {
+	margin: 0;
+}
+
+.fv-fact:not(:has(.fv-fact-value)),
+.fv-facts:not(:has(.fv-fact-value)) {
+	display: none;
+}
+
+.fv-fact-label {
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.4;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.fv-fact > .fv-fact-value {
+	margin-top: 4px;
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.fv-story {
+	display: grid;
+	grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+	gap: var(--fv-s5);
+	align-items: start;
+}
+
+.fv-story > * {
+	margin: 0;
+}
+
+.fv-story-text {
+	gap: var(--fv-s4);
+}
+
+.fv-story-part p:not(.is-style-fv-label) {
+	max-width: 640px;
+}
+
+/* Closing invitation. */
+.fv-invitation-card {
+	max-width: 760px;
+	margin-inline: auto !important;
+	text-align: center;
+	align-items: center;
+	gap: var(--fv-s2);
+	padding: var(--fv-s4);
+}
+
+.fv-invitation-card > * {
+	margin: 0;
+}
+
+.fv-invitation-card > p {
+	max-width: 540px;
+}
+
+.fv-ways {
+	gap: var(--fv-s1) var(--fv-s3);
+	font-size: var(--wp--preset--font-size--small);
+	border: 1px solid var(--fv-rule);
+	border-radius: var(--fv-radius);
+	padding: 10px 20px;
+	background: var(--fv-ivory);
+}
+
+.fv-ways:not(:has(p)) {
+	display: none;
+}
+
+.fv-ways a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+}
+
+/* Contact. */
+.fv-contact {
+	display: grid;
+	grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+	gap: var(--fv-s4);
+	align-items: start;
+}
+
+.fv-contact > * {
+	margin: 0;
+}
+
+.fv-form-card {
+	padding: var(--fv-s4);
+}
+
+.fv-form-place {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 360px;
+	border: 1px dashed var(--fv-field-border);
+	border-radius: var(--fv-radius);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.fv-contact-details {
+	display: flex;
+	flex-direction: column;
+}
+
+.fv-detail {
+	padding: var(--fv-s2) 0;
+	border-top: 1px solid var(--fv-rule);
+	margin: 0;
+}
+
+.fv-detail:first-child {
+	border-top: 0;
+	padding-top: 0;
+}
+
+.fv-detail > * {
+	margin: 0;
+}
+
+.fv-detail > .fv-detail-label {
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.4;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	margin-bottom: 4px;
+}
+
+.fv-detail > p:not(.fv-detail-label) {
+	font-size: 17px;
+}
+
+/* Neighborhood map. */
+.fv-map {
+	box-sizing: border-box;
+	margin-block: 0;
+	background: var(--fv-white);
+	border: 1px solid var(--fv-rule);
+	border-radius: var(--fv-radius);
+	padding: var(--fv-s2);
+}
+
+.fv-map img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 2px;
+}
+
+/* Client quotes. */
+.fv-quote.wp-block-quote {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--fv-s2);
+}
+
+.fv-quote p {
+	font-family: var(--fv-serif);
+	font-size: 22px;
+	line-height: 1.4;
+}
+
+.fv-quote p::before {
+	content: "\201C";
+	display: block;
+	font-size: 48px;
+	line-height: 0.6;
+	color: var(--fv-accent);
+	margin-bottom: var(--fv-s1);
+}
+
+.fv-quote cite {
+	font-style: normal;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.4;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--fv-label);
+}
+
+/* Text pages. */
+.fv-prose > * {
+	max-width: 720px;
+}
+
+.fv-prose > * + * {
+	margin-block-start: var(--fv-s2);
+}
+
+.fv-prose > .wp-block-heading:not(:first-child) {
+	margin-block-start: var(--fv-s4);
+}
+
+/* ---------- Opening (Home) ---------- */
+
+.fv-opening {
+	position: relative;
+	margin: 0;
+}
+
+.fv-opening > * {
+	margin-block: 0;
+}
+
+.fv-opening-photo {
+	margin: 0;
+	height: clamp(460px, 62vh, 680px);
+}
+
+.fv-opening-photo img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 0;
+}
+
+.fv-opening-panel {
+	position: absolute;
+	left: var(--wp--style--root--padding-left);
+	bottom: var(--fv-s5);
+	max-width: 520px;
+	background: var(--fv-ivory);
+	padding: var(--fv-s4);
+	border-radius: var(--fv-radius);
+}
+
+.fv-opening-panel > * {
+	margin: 0;
+}
+
+.fv-opening-panel > .is-style-fv-label,
+.fv-opening-panel > .wp-block-heading {
+	margin-bottom: var(--fv-s2);
+}
+
+.fv-opening-panel > .wp-block-heading {
+	line-height: 1.08;
+}
+
+.fv-strip-items {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fv-strip-item {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: end;
+	gap: 0 var(--fv-s2);
+	padding: var(--fv-s3) var(--fv-s3) var(--fv-s3) 0;
+	border-right: 1px solid var(--fv-rule-dark);
+	margin: 0;
+}
+
+.fv-strip-item + .fv-strip-item {
+	padding-left: var(--fv-s3);
+}
+
+.fv-strip-item:last-child {
+	border-right: 0;
+}
+
+.fv-strip-item > * {
+	margin: 0;
+	grid-column: 1;
+}
+
+.fv-strip-item > .fv-number {
+	font-family: var(--fv-sans);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.4;
+	letter-spacing: 0.08em;
+	color: var(--fv-light-sage);
+}
+
+.fv-strip-link {
+	font-family: var(--fv-serif);
+	font-size: 24px;
+	line-height: 1.2;
+}
+
+.fv-strip-link a {
+	color: inherit;
+}
+
+.fv-strip-link a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.fv-strip-item::after {
+	content: "→";
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	align-self: end;
+	color: var(--fv-light-bronze);
+	font-size: 18px;
+}
+
+.fv-strip-item:hover .fv-strip-link a {
+	color: var(--fv-light-bronze);
+}
+
+.fv-strip-item:has(a:focus-visible) {
+	outline: 2px solid var(--fv-light-sage);
+	outline-offset: -2px;
+}
+
+.fv-strip-link a:focus-visible {
+	outline: none;
+}
+
+/* ---------- Header ---------- */
+
+.fv-header-part {
+	position: sticky;
+	top: var(--wp-admin--admin-bar--height, 0px);
+	z-index: 20;
+}
+
+.fv-header {
+	border-bottom: 1px solid var(--fv-rule);
+}
+
+.fv-header-bar {
+	min-height: 80px;
+	gap: var(--fv-s3);
+}
+
+.fv-header-bar > * {
+	margin: 0;
+}
+
+.fv-logo {
+	margin: 0;
+	flex: none;
+}
+
+.fv-logo a {
+	display: block;
+}
+
+.fv-logo img {
+	display: block;
+	width: 226px !important;
+	height: auto;
+	border-radius: 0;
+}
+
+.fv-header-tools {
+	gap: 20px;
+	font-size: 15px;
+}
+
+.fv-header-tools > * {
+	margin: 0;
+}
+
+.fv-header-phone a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	white-space: nowrap;
+}
+
+.fv-header-contact .wp-block-button__link {
+	min-height: 44px;
+	padding: 0 20px;
+}
+
+.fv-header-contact .wp-block-button__link[aria-current="page"] {
+	box-shadow: 0 4px 0 -1px var(--fv-bronze);
+}
+
+.fv-menu {
+	font-size: 15px;
+}
+
+.fv-menu .wp-block-navigation__container {
+	gap: 32px;
+}
+
+.fv-menu .wp-block-navigation-item__content {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0;
+	border-bottom: 1px solid transparent;
+}
+
+.fv-menu .current-menu-item > .wp-block-navigation-item__content {
+	border-bottom-color: var(--fv-bronze);
+}
+
+.fv-menu .wp-block-navigation-item__content:hover {
+	text-decoration: none;
+	border-bottom-color: var(--fv-bronze);
+}
+
+.fv-menu .wp-block-navigation__responsive-container-open,
+.fv-menu .wp-block-navigation__responsive-container-close {
+	min-height: 44px;
+	min-width: 44px;
+	align-items: center;
+	justify-content: center;
+	font: 500 15px/1 var(--fv-sans);
+	color: var(--fv-charcoal);
+}
+
+.fv-menu .wp-block-navigation__responsive-container.is-menu-open {
+	padding: var(--fv-s3) var(--wp--style--root--padding-right) var(--fv-s4) var(--wp--style--root--padding-left);
+}
+
+.fv-menu .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content {
+	padding-top: 72px;
+}
+
+.fv-menu .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container {
+	gap: var(--fv-s1);
+}
+
+.fv-menu .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item {
+	font-family: var(--fv-serif);
+	font-size: 26px;
+}
+
+.fv-menu .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content {
+	padding: 4px 0;
+}
+
+/* The menu folds into its "Menu" button below 981px, where its five links no longer fit beside the phone number and Contact. */
+@media (max-width: 980px) {
+	.fv-menu .wp-block-navigation__responsive-container-open:not(.always-shown) {
+		display: flex;
+	}
+
+	.fv-menu .wp-block-navigation__responsive-container:not(.hidden-by-default):not(.is-menu-open) {
+		display: none;
+	}
+
+	.fv-logo img {
+		width: 192px !important;
+	}
+}
+
+/* Phones: the logo and Menu on the first row, the phone number and Contact on the second. */
+@media (max-width: 600px) {
+	.fv-header-bar {
+		flex-wrap: wrap !important;
+		row-gap: 0;
+		padding-block: var(--fv-s1);
+	}
+
+	.fv-header-tools {
+		display: contents !important;
+	}
+
+	.fv-menu {
+		order: 2;
+		margin-left: auto !important;
+	}
+
+	.fv-header-phone,
+	.fv-header-buttons {
+		order: 3;
+	}
+
+	.fv-header-phone {
+		flex: 1 0 auto;
+	}
+
+	.fv-header-bar::after {
+		content: "";
+		order: 2;
+		flex-basis: 100%;
+		height: 0;
+	}
+
+	html {
+		scroll-padding-top: 148px;
+	}
+}
+
+/* ---------- Footer ---------- */
+
+.fv-footer {
+	padding-block-start: var(--fv-s4);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.fv-footer > * {
+	margin-block: 0;
+}
+
+.fv-footer-columns {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+	gap: var(--fv-s4);
+	padding-bottom: var(--fv-s4);
+	border-bottom: 1px solid var(--fv-rule-dark);
+}
+
+.fv-footer-columns > * {
+	margin: 0;
+}
+
+.fv-footer-columns > * > * {
+	margin-block: 0;
+}
+
+.fv-footer-columns > .fv-footer-contact > * + * {
+	margin-block-start: 8px;
+}
+
+.fv-footer-brand > .fv-footer-logo {
+	margin: 0 0 var(--fv-s3);
+}
+
+.fv-footer-logo img {
+	display: block;
+	width: 175px !important;
+	border-radius: 0;
+}
+
+.fv-footer-brand > p {
+	max-width: 340px;
+}
+
+.fv-footer-brand > .fv-footer-license {
+	margin-block-start: var(--fv-s2);
+	font-size: 13px;
+	letter-spacing: 0.02em;
+	color: var(--fv-light-sage);
+}
+
+.fv-footer-heading.wp-block-heading {
+	font-family: var(--fv-sans);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.4;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--fv-light-sage);
+	margin-bottom: var(--fv-s2);
+}
+
+.fv-footer-links {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 8px;
+}
+
+.fv-footer-base {
+	padding-block: var(--fv-s3);
+	gap: var(--fv-s2);
+	font-size: 14px;
+}
+
+.fv-footer-base > * {
+	margin: 0;
+}
+
+.fv-footer-coordinates {
+	font-size: 13px;
+	font-weight: 500;
+	letter-spacing: 0.1em;
+	color: var(--fv-light-sage);
+}
+
+.fv-footer-end {
+	gap: var(--fv-s3);
+}
+
+.fv-social-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--fv-s2);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* ---------- Narrower screens ---------- */
+
+@media (max-width: 900px) {
+	.fv-grid-3,
+	.fv-cards,
+	.fv-listings,
+	.fv-feature,
+	.fv-query-feature .fv-cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.fv-feature > .fv-card-lead,
+	.fv-query-feature .fv-cards > li:first-child {
+		grid-column: 1 / -1;
+		grid-row: auto;
+	}
+
+	.fv-feature > .fv-stack {
+		grid-column: 1 / -1;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 860px) {
+	.fv-split,
+	.fv-split.fv-split-flip,
+	.fv-story,
+	.fv-contact {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--fv-s4);
+	}
+
+	.fv-split.fv-split-flip > .wp-block-image {
+		order: -1;
+	}
+}
+
+@media (max-width: 760px) {
+	.fv-panel {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.fv-panel-photo img {
+		min-height: 240px;
+	}
+
+	.fv-panel-text {
+		padding: var(--fv-s4) var(--fv-s3);
+	}
+
+	.fv-stage {
+		grid-template-columns: 52px minmax(0, 1fr);
+	}
+
+	.fv-stage > p:not(.fv-number) {
+		grid-column: 2;
+	}
+
+	.fv-footer-columns {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.fv-opening-photo {
+		height: 420px;
+	}
+
+	.fv-opening-panel {
+		position: relative;
+		left: auto;
+		bottom: auto;
+		margin: -80px var(--wp--style--root--padding-right) 0 var(--wp--style--root--padding-left) !important;
+		padding: var(--fv-s3);
+	}
+
+	.fv-strip-items {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.fv-strip-item,
+	.fv-strip-item + .fv-strip-item {
+		padding: var(--fv-s2) 0;
+		border-right: 0;
+		border-bottom: 1px solid var(--fv-rule-dark);
+	}
+
+	.fv-strip-item:last-child {
+		border-bottom: 0;
+	}
+}
+
+/* On narrow screens the map keeps its lot numbers readable and scrolls sideways within its frame. */
+@media (max-width: 760px) {
+	.fv-map {
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.fv-map img {
+		width: 760px;
+		max-width: none;
+	}
+}
+
+@media (max-width: 700px) {
+	.fv-facts {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 600px) {
+	.fv-grid-3,
+	.fv-cards,
+	.fv-listings,
+	.fv-feature,
+	.fv-feature > .fv-stack,
+	.fv-query-feature .fv-cards,
+	.fv-places {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.fv-card-lead > .wp-block-image,
+	.fv-query-feature .fv-cards > li:first-child .wp-block-post-featured-image {
+		min-height: 0;
+		aspect-ratio: 4 / 3;
+	}
+
+	.fv-gallery.wp-block-gallery > .wp-block-image:first-child img {
+		aspect-ratio: 4 / 3;
+	}
+
+	.fv-invitation-card,
+	.fv-form-card {
+		padding: var(--fv-s3);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
 }

@@ -1,0 +1,169 @@
+<?php
+/**
+ * How the theme's blocks render: the menu's current page, blocks whose bound
+ * detail is not set, and the footer's social links.
+ *
+ * @package Field_And_Vine
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * The path of the section the visitor is in, such as /our-work/. A Project
+ * belongs to Our Work and a Listing to Available.
+ *
+ * @return string
+ */
+function field_and_vine_current_section_path() {
+	static $path = null;
+	if ( null !== $path ) {
+		return $path;
+	}
+
+	if ( is_singular( 'fv_project' ) ) {
+		$url = home_url( '/our-work/' );
+	} elseif ( is_singular( 'fv_listing' ) ) {
+		$url = home_url( '/available/' );
+	} elseif ( is_singular() ) {
+		$url = (string) get_permalink();
+	} else {
+		$url = '';
+	}
+
+	$path = field_and_vine_url_path( $url );
+	return $path;
+}
+
+/**
+ * A URL's path with a trailing slash, or an empty string.
+ *
+ * @param string $url Absolute or root-relative URL.
+ * @return string
+ */
+function field_and_vine_url_path( $url ) {
+	$path = wp_parse_url( (string) $url, PHP_URL_PATH );
+	return is_string( $path ) && '' !== $path ? trailingslashit( $path ) : '';
+}
+
+/**
+ * Marks the menu link of the page or section the visitor is on, so the
+ * current page is underlined and announced to screen readers.
+ *
+ * @param string $content Rendered link.
+ * @param array  $block   Parsed block.
+ * @return string
+ */
+function field_and_vine_mark_current_menu_link( $content, $block ) {
+	$url     = isset( $block['attrs']['url'] ) ? $block['attrs']['url'] : '';
+	$current = field_and_vine_current_section_path();
+	if ( '' === $current || field_and_vine_url_path( $url ) !== $current || field_and_vine_url_path( home_url( '/' ) ) === $current ) {
+		return $content;
+	}
+
+	$tags = new WP_HTML_Tag_Processor( $content );
+	if ( $tags->next_tag( 'li' ) ) {
+		$tags->add_class( 'current-menu-item' );
+	}
+	if ( $tags->next_tag( 'a' ) ) {
+		$tags->set_attribute( 'aria-current', 'page' );
+	}
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block_core/navigation-link', 'field_and_vine_mark_current_menu_link', 10, 2 );
+
+/**
+ * Marks the header's Contact button on the Contact page.
+ *
+ * @param string $content Rendered button.
+ * @param array  $block   Parsed block.
+ * @return string
+ */
+function field_and_vine_mark_current_button( $content, $block ) {
+	$class = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
+	if ( false === strpos( $class, 'fv-header-contact' ) ) {
+		return $content;
+	}
+	$tags = new WP_HTML_Tag_Processor( $content );
+	if ( $tags->next_tag( 'a' ) && field_and_vine_url_path( (string) $tags->get_attribute( 'href' ) ) === field_and_vine_current_section_path() ) {
+		$tags->set_attribute( 'aria-current', 'page' );
+	}
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block_core/button', 'field_and_vine_mark_current_button', 10, 2 );
+
+/**
+ * Leaves out a paragraph or heading whose bound value is empty, such as a
+ * site detail that is not set or a Project field left blank, so no empty
+ * line or stray label shows.
+ *
+ * @param string $content Rendered block.
+ * @param array  $block   Parsed block.
+ * @return string
+ */
+function field_and_vine_hide_empty_bound_block( $content, $block ) {
+	if ( empty( $block['attrs']['metadata']['bindings'] ) ) {
+		return $content;
+	}
+	return '' === trim( html_entity_decode( wp_strip_all_tags( $content ) ) ) ? '' : $content;
+}
+add_filter( 'render_block_core/paragraph', 'field_and_vine_hide_empty_bound_block', 20, 2 );
+add_filter( 'render_block_core/heading', 'field_and_vine_hide_empty_bound_block', 20, 2 );
+
+/**
+ * Fills the footer's place for social links, a group with the class
+ * "fv-social-links", from Settings → Site details. With no links set, the
+ * place is left out.
+ *
+ * @param string $content Rendered group.
+ * @param array  $block   Parsed block.
+ * @return string
+ */
+function field_and_vine_render_social_links( $content, $block ) {
+	$class = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
+	if ( false === strpos( $class, 'fv-social-links' ) ) {
+		return $content;
+	}
+
+	$links = function_exists( 'field_and_vine_site_detail' ) ? (array) field_and_vine_site_detail( 'social_links' ) : array();
+	$items = '';
+	foreach ( $links as $url ) {
+		$items .= sprintf(
+			'<li><a href="%1$s" rel="noopener me">%2$s</a></li>',
+			esc_url( $url ),
+			esc_html( field_and_vine_social_link_name( $url ) )
+		);
+	}
+	if ( '' === $items ) {
+		return '';
+	}
+	return sprintf(
+		'<ul class="fv-social-links" aria-label="%1$s">%2$s</ul>',
+		esc_attr__( 'Social links', 'field-and-vine' ),
+		$items
+	);
+}
+add_filter( 'render_block_core/group', 'field_and_vine_render_social_links', 10, 2 );
+
+/**
+ * A social profile's name for its link, such as "Instagram" for an
+ * instagram.com address; otherwise the address's host.
+ *
+ * @param string $url Profile address.
+ * @return string
+ */
+function field_and_vine_social_link_name( $url ) {
+	$host  = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+	$host  = preg_replace( '/^(www\.|m\.)/', '', $host );
+	$names = array(
+		'instagram.com' => 'Instagram',
+		'facebook.com'  => 'Facebook',
+		'linkedin.com'  => 'LinkedIn',
+		'houzz.com'     => 'Houzz',
+		'pinterest.com' => 'Pinterest',
+		'youtube.com'   => 'YouTube',
+		'x.com'         => 'X',
+		'twitter.com'   => 'X',
+		'threads.net'   => 'Threads',
+	);
+	return isset( $names[ $host ] ) ? $names[ $host ] : $host;
+}

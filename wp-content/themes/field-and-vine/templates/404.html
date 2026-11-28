@@ -1,9 +1,45 @@
-<!-- wp:template-part {"slug":"header"} /-->
+<!-- wp:template-part {"slug":"header","tagName":"div","className":"fv-header-part"} /-->
 
-<!-- wp:group {"tagName":"main","style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|50","left":"var:preset|spacing|50","right":"var:preset|spacing|50"}}},"layout":{"type":"default"}} -->
-<main class="wp-block-group" style="padding-top:var(--wp--preset--spacing--50);padding-right:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--50);padding-left:var(--wp--preset--spacing--50)">
-	<!-- wp:pattern {"slug":"field-and-vine/hidden-404"} /-->
+<!-- wp:group {"tagName":"main","className":"fv-main","layout":{"type":"default"}} -->
+<main class="wp-block-group fv-main">
+	<!-- wp:group {"align":"full","className":"fv-section fv-intro fv-not-found","layout":{"type":"constrained"}} -->
+	<div class="wp-block-group alignfull fv-section fv-intro fv-not-found">
+		<!-- wp:paragraph {"className":"is-style-fv-label"} -->
+		<p class="is-style-fv-label">404</p>
+		<!-- /wp:paragraph -->
+
+		<!-- wp:group {"className":"fv-intro-row","layout":{"type":"default"}} -->
+		<div class="wp-block-group fv-intro-row">
+			<!-- wp:heading {"level":1} -->
+			<h1 class="wp-block-heading">This page isn't here</h1>
+			<!-- /wp:heading -->
+
+			<!-- wp:paragraph {"className":"fv-intro-line"} -->
+			<p class="fv-intro-line">It may have moved when the site changed. These pages are a good place to pick up again.</p>
+			<!-- /wp:paragraph -->
+		</div>
+		<!-- /wp:group -->
+
+		<!-- wp:group {"className":"fv-link-row","layout":{"type":"flex","flexWrap":"wrap"}} -->
+		<div class="wp-block-group fv-link-row">
+			<!-- wp:paragraph {"className":"is-style-fv-arrow"} -->
+			<p class="is-style-fv-arrow"><a href="/">Home</a></p>
+			<!-- /wp:paragraph -->
+
+			<!-- wp:paragraph {"className":"is-style-fv-arrow"} -->
+			<p class="is-style-fv-arrow"><a href="/our-work/">Our Work</a></p>
+			<!-- /wp:paragraph -->
+
+			<!-- wp:paragraph {"className":"is-style-fv-arrow"} -->
+			<p class="is-style-fv-arrow"><a href="/contact/">Contact us</a></p>
+			<!-- /wp:paragraph -->
+		</div>
+		<!-- /wp:group -->
+	</div>
+	<!-- /wp:group -->
+
+	<!-- wp:pattern {"slug":"field-and-vine/closing-invitation"} /-->
 </main>
 <!-- /wp:group -->
 
-<!-- wp:template-part {"slug":"footer"} /-->
+<!-- wp:template-part {"slug":"footer","tagName":"div"} /-->

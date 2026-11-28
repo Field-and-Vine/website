@@ -2,7 +2,11 @@
  * The "Project details" and "Listing details" panels in the block editor's
  * sidebar. The fields come from window.fieldAndVineEntryPanel, which the
  * plugin builds from its field list, and are saved with the entry as
- * registered post meta.
+ * registered post meta. The Order field writes the entry's menu_order, which
+ * sets its place in its gallery.
+ *
+ * Projects and Listings are flat, so the editor's Parent setting, which it
+ * shows in the "page-attributes" panel, is removed for them.
  */
 ( function ( wp, config ) {
 	if ( ! wp || ! config ) {
@@ -14,6 +18,7 @@
 	var useEntityProp = wp.coreData.useEntityProp;
 	var SelectControl = wp.components.SelectControl;
 	var TextControl = wp.components.TextControl;
+	var useState = wp.element.useState;
 	var Panel =
 		( wp.editor && wp.editor.PluginDocumentSettingPanel ) ||
 		( wp.editPost && wp.editPost.PluginDocumentSettingPanel );
@@ -35,6 +40,10 @@
 		var metaProp = useEntityProp( 'postType', postType, 'meta' );
 		var meta = metaProp[ 0 ] || {};
 		var setMeta = metaProp[ 1 ];
+		var orderProp = useEntityProp( 'postType', postType, 'menu_order' );
+		var orderInputState = useState( null );
+		var orderInput = orderInputState[ 0 ];
+		var setOrderInput = orderInputState[ 1 ];
 		var listings = useSelect(
 			function ( select ) {
 				if ( ! config.listing ) {
@@ -74,6 +83,32 @@
 			return el( TextControl, props );
 		} );
 
+		if ( config.order ) {
+			controls.unshift(
+				el(
+					TextControl,
+					controlProps( {
+						key: 'menu_order',
+						type: 'number',
+						step: 1,
+						label: config.order.label,
+						help: config.order.help,
+						value: orderInput !== null ? orderInput : String( orderProp[ 0 ] || 0 ),
+						onChange: function ( next ) {
+							setOrderInput( next );
+							var number = Number( next );
+							if ( String( next ).trim() !== '' && Number.isInteger( number ) ) {
+								orderProp[ 1 ]( number );
+							}
+						},
+						onBlur: function () {
+							setOrderInput( null );
+						},
+					} )
+				)
+			);
+		}
+
 		if ( config.listing ) {
 			var options = [ { value: '0', label: config.listing.none } ];
 			( listings || [] ).forEach( function ( listing ) {
@@ -112,4 +147,9 @@
 	}
 
 	wp.plugins.registerPlugin( 'field-and-vine-entry-panel', { render: EntryPanel } );
+
+	var editorStore = wp.data.dispatch( 'core/editor' );
+	if ( editorStore && editorStore.removeEditorPanel ) {
+		editorStore.removeEditorPanel( 'page-attributes' );
+	}
 } )( window.wp, window.fieldAndVineEntryPanel );
