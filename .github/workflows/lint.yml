@@ -15,9 +15,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check PHP syntax and refuse symbolic links
+      - name: Check PHP and JavaScript syntax and refuse symbolic links
         run: |
           find wp-content -name '*.php' -print0 | xargs -0 -n1 php -l
+          find wp-content -name '*.js' -print0 | xargs -0 -r -n1 node --check
           if [ -n "$(find . -path ./.git -prune -o -type l -print)" ]; then
             echo "Symbolic links are not deployed; replace them with files." >&2
             exit 1
