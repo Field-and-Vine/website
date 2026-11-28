@@ -2,27 +2,17 @@
 /**
  * Field and Vine theme functions.
  *
+ * The theme carries the site's design: its tokens in theme.json, its fonts,
+ * header, footer, components, page patterns and templates. What belongs to
+ * the site rather than its design, such as Projects, Listings and the
+ * company's site details, lives in the Field and Vine Site must-use plugin.
+ *
  * @package Field_And_Vine
  */
 
-/**
- * Loads the editor stylesheet in the block editor.
- */
-function field_and_vine_editor_style() {
-	add_editor_style( 'assets/css/editor-style.css' );
-}
-add_action( 'after_setup_theme', 'field_and_vine_editor_style' );
+defined( 'ABSPATH' ) || exit;
 
-/**
- * Loads the theme stylesheet on the front end.
- */
-function field_and_vine_enqueue_styles() {
-	wp_enqueue_style(
-		'field-and-vine-style',
-		get_parent_theme_file_uri( 'style.css' ),
-		array(),
-		wp_get_theme()->get( 'Version' )
-	);
-	wp_style_add_data( 'field-and-vine-style', 'path', get_parent_theme_file_path( 'style.css' ) );
-}
-add_action( 'wp_enqueue_scripts', 'field_and_vine_enqueue_styles' );
+require_once __DIR__ . '/inc/setup.php';
+require_once __DIR__ . '/inc/site-links.php';
+require_once __DIR__ . '/inc/blocks.php';
+require_once __DIR__ . '/inc/entry-layouts.php';

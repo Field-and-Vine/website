@@ -1,7 +1,9 @@
 <?php
 /**
  * The "Project details" and "Listing details" panels in the block editor's
- * sidebar, where owners and agents set an entry's fields.
+ * sidebar, where owners and agents set an entry's fields and its Order
+ * (menu_order), its place in its gallery. Projects and Listings are flat, so
+ * the panel also removes the editor's Parent setting for them.
  *
  * @package Field_And_Vine
  */
@@ -31,6 +33,12 @@ function field_and_vine_enqueue_entry_panel() {
 		'title'   => 'fv_project' === $screen->post_type ? __( 'Project details', 'field-and-vine' ) : __( 'Listing details', 'field-and-vine' ),
 		'fields'  => array(),
 		'listing' => null,
+		'order'   => array(
+			'label' => __( 'Order', 'field-and-vine' ),
+			'help'  => 'fv_project' === $screen->post_type
+				? __( 'Lower numbers come first in the Our Work gallery.', 'field-and-vine' )
+				: __( 'Lower numbers come first in the Available listings.', 'field-and-vine' ),
+		),
 	);
 	foreach ( $fields[ $screen->post_type ] as $key => $field ) {
 		$entry = array(

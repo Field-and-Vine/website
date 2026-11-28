@@ -4,7 +4,7 @@ The theme and supporting code for field-vine.com, a WordPress site hosted on WP 
 
 ## Layout
 
-- `wp-content/themes/field-and-vine/`: the block theme, started from Twenty Twenty-Five.
+- `wp-content/themes/field-and-vine/`: the block theme, which carries the site's design.
 - `wp-content/mu-plugins/field-and-vine-site.php` and `wp-content/mu-plugins/field-and-vine-site/`: the site plugin, which holds what belongs to the site rather than its design, so content and site functions don't depend on the theme. The `.php` file loads the folder.
 - `wp-content/mu-plugins/field-and-vine-development-application-password-header.php`: a must-use plugin for Development that lets an application password pass the environment's password protection.
 - `.github/workflows/`: the pull request check and the deploys.
@@ -24,7 +24,16 @@ Two entry types, edited in the block editor and through the REST API by anyone w
 | `fv_status` | `finished` or `under-construction` | `available`, `under-construction` or `not-yet-started` |
 | Facts | `fv_setting`, `fv_completed`, `fv_style` | `fv_setting`, `fv_size` |
 
-Both are flat, with no archive page, since Our Work and Available are pages. The fields are post meta, in each entry's `meta` in the REST API and in the editor's "Project details" or "Listing details" panel; an empty choice field is unset. An entry's **Order** (`menu_order`) sets its place in its gallery, lowest first, so a gallery's Query Loop orders by `menu_order`. The title is the public name, the excerpt is the card's line and the featured image is the card's photo.
+Both are flat, with no archive page, since Our Work and Available are pages, so the editor shows no Parent setting for them. The fields are post meta, in each entry's `meta` in the REST API and in the editor's "Project details" or "Listing details" panel; an empty choice field is unset. The panel's **Order** field writes the entry's `menu_order`, its place in its gallery: lower numbers come first, and entries with the same Order fall back to their titles. The title is the public name, the excerpt is the card's line (only the excerpt as written, never text taken from the page) and the featured image is the card's photo.
+
+### Galleries
+
+The theme's gallery patterns are Query Loops of Projects or Listings. The plugin orders every such Query Loop by Order, then title, and narrows it by keys the pattern sets in the block's `query` attribute:
+
+- `fvType`: one type or a list, such as `["remodel","commercial"]`. A Project with no type counts as a new home.
+- `fvSetting`: entries whose Setting contains this text, such as `"Belle Meade"`.
+
+The editor's preview of a gallery shows the post type's entries without these filters; the site applies them. A card's tag comes from the binding key `fv_card_tag`: "Under construction" for a Project being built and a Listing's type (Home, Lot or Planned home). A finished Project carries no tag.
 
 ### A home for sale
 
@@ -46,13 +55,76 @@ The theme reads them with `field_and_vine_site_detail( $key )`, or in block mark
 - `field_and_vine_entry_facts( $post )`: an entry's facts row, each field that has a value, in order, with its label.
 - `field_and_vine_entry_field( $key, $post )`: one field as the site shows it; choices show their labels.
 - `field_and_vine_project_listing( $post )`: the published Listing a Project's home is for sale under, if any.
-- The block binding source `field-and-vine/entry`, with `{"key": "fv_setting"}` and the like, shows that field of the block's post.
+- The block binding source `field-and-vine/entry`, with `{"key": "fv_setting"}` and the like, shows that field of the block's post; `{"key": "fv_card_tag"}` shows the card's tag.
+- `field_and_vine_entry_tag( $post )`: the tag a gallery card shows.
 
 ### Search, Analytics and structured data
 
 - **Search titles and descriptions:** The SEO Framework's per-entry title and description, the post meta `_genesis_title` and `_genesis_description`, are readable and writable in the REST API's `meta` for pages, posts, Projects and Listings, by whoever can edit the entry.
 - **Google Analytics:** the tag is output on Production only, with the measurement ID set under Settings → Site details. Development outputs nothing, whatever is set.
 - **Structured data:** every public page carries one JSON-LD block describing the company as a home builder (`GeneralContractor`), with its service area and the site details' contact details. It is the site's one source of business structured data; The SEO Framework is configured around it.
+
+## Theme
+
+The theme carries Client Relationships' Screen Brand Standards and Website Design Standards, with the site prototype as the design reference. Pages, Projects and Listings are built in the editor from its patterns; their text and photos live in WordPress.
+
+### Tokens and fonts
+
+`theme.json` holds the design tokens: the brand palette and its shades, the type sizes, the spacing steps (8, 16, 24, 40 and 56px), section spacing that scales from 56 to 80px with screen width, content up to 1200px wide and side margins of 20 to 64px. The editor offers only these colors and sizes. Neighboring sections on the same background share one gap.
+
+The fonts are served from `assets/fonts/`, so no page loads a font from Google or any other outside server: Manrope at 400 and 500 and Newsreader at 400, converted to WOFF2 from the static instances in company-library's brand fonts, with their licenses beside them.
+
+### Header and footer
+
+- **Header:** the Secondary logo linking to Home, the menu (Our Work, How We Build, Available, Belle Meade, About), the phone number and the Contact button. The current page's menu link is underlined and marked for screen readers; a Project counts as Our Work and a Listing as Available. Below 981px the menu folds into its "Menu" button, and on phones the phone number and Contact sit on a second row.
+- **Footer:** the charcoal footer in four parts: the logo, description and license line; the office, "Visits by appointment", directions, phone and email; links to each menu page; and the copyright with the current year, the map coordinates linking to directions, the social links and Privacy. Social links show only when some are set.
+
+### Contact details in the design
+
+The header, footer, closing invitation and contact pattern show the company's contact details through the block binding source `field-and-vine/site-links`, built from Settings → Site details when a page is shown, so a change there reaches every page, including pages already built. Its keys are `phone_link`, `email_link`, `address_lines`, `directions_link`, `coordinates_link`, `license_line` and `copyright`. A paragraph whose detail is not set is left out.
+
+### Components
+
+`style.css` holds the components and states: filled and outline buttons, form fields with their labels above, cards (the block style **Card** on a Group), labels (**Label** on a Paragraph), arrow links (**Arrow link** on a Paragraph), tags, hover underlines and colors, the current-page underline and the keyboard focus outline, each in its light and charcoal form.
+
+### Patterns
+
+| Pattern | Use |
+|---|---|
+| Opening | Home only: a full-width photo with an ivory panel, then a charcoal strip of three numbered links. |
+| Page intro | A page's label, main heading and one line, for every page but Home. |
+| Numbered section heading | A number and label, the section heading and a line beside it. |
+| Cards: one large beside two | Static cards, each photo and line editable. |
+| Cards: three-column grid | Static cards in three columns. |
+| Numbered cards on warm ivory | Three numbered cards on a warm ivory band. |
+| Where we build on charcoal | The places we build beside a photo; its section is the opening strip's "Where we build" target. |
+| Photo panel on charcoal | A photo with a label, heading, line and link. |
+| Numbered stages on charcoal | Five numbered steps as text. |
+| Photo and text, Text and photo | A photo on one side and text on the other. |
+| Our work, first three | Home's run of work: the first three custom homes in Order. |
+| Our Work gallery | Custom homes in Order: one large card beside two, then a grid. |
+| Remodels and commercial band | Remodels and commercial work in Order, on warm ivory, with an invitation. |
+| Available listings | Listings in Order with their type tags, followed by the "Nothing listed?" card. |
+| Homes in Belle Meade | Projects whose Setting names Belle Meade. |
+| Neighborhood map | The illustrative Belle Meade plan, `assets/images/belle-meade-map.svg`. |
+| Project gallery, Listing gallery | Photos, the first one wide, then the entry's facts row from its details. |
+| Project story, Listing story | The setting and the home, or what the property offers, beside a photo. |
+| Client quotes on charcoal | Three short quotes. |
+| Text | A heading and paragraphs at reading width, such as for Privacy. |
+| Contact: form and details | The form's card beside the phone, email and office. The card holds the form's place until the contact form is added. |
+| Closing invitation | A card with the Contact us button, the phone number and the email address. |
+
+The map is a copy of company-library's `departments/client_relationships/website/resources/Belle_Meade_Map.svg`, the one maintained file; a change to the map is made there and copied here unchanged.
+
+Patterns use addresses relative to the site's root, such as `/contact/`, so pages built on Development keep working when the site is copied to Production.
+
+### Templates
+
+- **Page** (`page.html`, also `index.html`): the header, the page's content and the footer, for pages built from the patterns.
+- **Project** (`single-fv_project.html`) and **Listing** (`single-fv_listing.html`): the entry's Setting as its label and its name, then its content.
+- **404**: a short note with links to Home, Our Work and Contact, and the closing invitation.
+
+A new Project opens in the editor with the Project gallery, Project story and Closing invitation, and a new Listing with the Listing gallery, Listing story and Closing invitation.
 
 ## Deploys
 
