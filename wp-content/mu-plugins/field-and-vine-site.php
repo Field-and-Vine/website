@@ -1,0 +1,49 @@
+<?php
+/**
+ * Plugin Name: Field and Vine Site
+ * Description: The site's own entry types, details and functions, kept apart from the theme: Projects and Listings, the company's site details, The SEO Framework's title and description in the REST API, the Google Analytics tag on Production and the company's structured data.
+ * Version: 1.0.0
+ *
+ * WordPress loads only the PHP files directly inside mu-plugins, so this file
+ * loads the plugin's folder, field-and-vine-site/. The deploys write that
+ * folder before this file.
+ *
+ * @package Field_And_Vine
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'FIELD_AND_VINE_SITE_VERSION', '1.0.0' );
+define( 'FIELD_AND_VINE_SITE_DIR', __DIR__ . '/field-and-vine-site' );
+
+/**
+ * Whether this is the Production site. WP Engine defines PWP_NAME as the
+ * environment's name; anywhere else, including Development, this is false.
+ *
+ * @return bool
+ */
+function field_and_vine_site_is_production() {
+	return defined( 'PWP_NAME' ) && 'fieldandvine' === PWP_NAME;
+}
+
+$field_and_vine_site_includes = array(
+	'site-details.php',
+	'entries.php',
+	'editor.php',
+	'seo-fields.php',
+	'analytics.php',
+	'structured-data.php',
+);
+
+// An incomplete deploy leaves the plugin off rather than stopping the site.
+foreach ( $field_and_vine_site_includes as $field_and_vine_site_include ) {
+	if ( ! is_readable( FIELD_AND_VINE_SITE_DIR . '/includes/' . $field_and_vine_site_include ) ) {
+		return;
+	}
+}
+
+foreach ( $field_and_vine_site_includes as $field_and_vine_site_include ) {
+	require_once FIELD_AND_VINE_SITE_DIR . '/includes/' . $field_and_vine_site_include;
+}
+
+unset( $field_and_vine_site_includes, $field_and_vine_site_include );
