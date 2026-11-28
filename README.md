@@ -72,7 +72,11 @@ The theme carries Client Relationships' Screen Brand Standards and Website Desig
 
 `theme.json` holds the design tokens: the brand palette and its shades, the type sizes, the spacing steps (8, 16, 24, 40 and 56px), section spacing that scales from 56 to 80px with screen width, content up to 1200px wide and side margins of 20 to 64px. The editor offers only these colors and sizes. Neighboring sections on the same background share one gap.
 
-The fonts are served from `assets/fonts/`, so no page loads a font from Google or any other outside server: Manrope at 400 and 500 and Newsreader at 400, converted to WOFF2 from the static instances in company-library's brand fonts, with their licenses beside them.
+The fonts are served from `assets/fonts/`, so no page loads a font from Google or any other outside server. They are converted to WOFF2 from the static instances in company-library's brand fonts, with their licenses beside them:
+
+- Manrope at 400, 500 and 700, so bold text uses the real bold face.
+- Newsreader's Titles cut (optical size 28), as "Newsreader Titles", for the display heading and page titles: every `h1`.
+- Newsreader's Headings cut (optical size 18), as "Newsreader Headings", for section headings and smaller headings, including card titles, and the other Newsreader text: numbers, the opening strip's links and client quotes.
 
 ### Header and footer
 

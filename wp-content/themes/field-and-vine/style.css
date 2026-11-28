@@ -40,7 +40,7 @@ Text Domain: field-and-vine
 	--fv-s5: var(--wp--preset--spacing--50);
 	--fv-section: var(--wp--preset--spacing--section);
 	--fv-sans: var(--wp--preset--font-family--manrope);
-	--fv-serif: var(--wp--preset--font-family--newsreader);
+	--fv-serif: var(--wp--preset--font-family--newsreader-headings);
 
 	/* Colors that change on charcoal; see .has-charcoal-background-color. */
 	--fv-label: var(--fv-deep-bronze);

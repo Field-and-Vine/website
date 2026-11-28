@@ -160,21 +160,46 @@
 							"src": [
 								"file:./assets/fonts/manrope-medium.woff2"
 							]
+						},
+						{
+							"fontFamily": "Manrope",
+							"fontStyle": "normal",
+							"fontWeight": "700",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/manrope-bold.woff2"
+							]
 						}
 					]
 				},
 				{
-					"name": "Newsreader",
-					"slug": "newsreader",
-					"fontFamily": "Newsreader, Georgia, serif",
+					"name": "Newsreader Titles",
+					"slug": "newsreader-titles",
+					"fontFamily": "\"Newsreader Titles\", Georgia, serif",
 					"fontFace": [
 						{
-							"fontFamily": "Newsreader",
+							"fontFamily": "Newsreader Titles",
 							"fontStyle": "normal",
 							"fontWeight": "400",
 							"fontDisplay": "swap",
 							"src": [
-								"file:./assets/fonts/newsreader-regular.woff2"
+								"file:./assets/fonts/newsreader-titles.woff2"
+							]
+						}
+					]
+				},
+				{
+					"name": "Newsreader Headings",
+					"slug": "newsreader-headings",
+					"fontFamily": "\"Newsreader Headings\", Georgia, serif",
+					"fontFace": [
+						{
+							"fontFamily": "Newsreader Headings",
+							"fontStyle": "normal",
+							"fontWeight": "400",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/newsreader-headings.woff2"
 							]
 						}
 					]
@@ -247,7 +272,7 @@
 		"elements": {
 			"heading": {
 				"typography": {
-					"fontFamily": "var:preset|font-family|newsreader",
+					"fontFamily": "var:preset|font-family|newsreader-headings",
 					"fontWeight": "400",
 					"lineHeight": "1.15"
 				}
@@ -255,7 +280,8 @@
 			"h1": {
 				"typography": {
 					"fontSize": "var:preset|font-size|title",
-					"lineHeight": "1.1"
+					"lineHeight": "1.1",
+					"fontFamily": "var:preset|font-family|newsreader-titles"
 				}
 			},
 			"h2": {
