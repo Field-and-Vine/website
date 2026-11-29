@@ -113,7 +113,8 @@ The footer and the contact pattern show the company's contact details through th
 - **Card text** starts at the top of the card's body, so a row's labels and titles line up and a longer title makes its card, and the row, taller.
 - **A card with no photo yet**, such as a planned home before its rendering, keeps an empty space of the photo's shape, with its tag where a photo card's sits, so its text lines up with the photo cards beside it. Adding a featured image turns it into a photo card.
 - **A grid of exactly four** sits four across from 1100px and two by two below that, down to one column on phones, never three and one.
-- **A section heading with no label** has the line beside it start level with the heading.
+- **Section headers** set the numbered label and heading on the left and the short line, when there is one, on the right, lined up at the bottom, with a thin divider below the row. A long heading wraps within its column, and the line keeps its place beside it. At 860px and narrower the line stacks below the heading.
+- **Card padding** is 24px on phones and grows with screen width to 40px on wide screens (`card-padding` in `theme.json`), on every card: photo and text cards, numbered cards, the closing invitation and the form's card.
 - **Arrow links** are 44px tall tap targets at every width. The link's padding makes up the height and an equal negative margin takes it back, so the text around it stays where it was.
 - **Footer links** on phones and tablets are 44px tap targets.
 
@@ -132,10 +133,10 @@ The Contact page's form is a Fluent Forms form set to **Inherit Theme Style**, a
 |---|---|
 | Opening | Home only, a full-screen opening: the header, the opening and its charcoal strip of three numbered links fill the first screen together at every size (in `svh`, which ignores phones' browser bars), so a visitor lands on the photo, the panel and the strip. Each visit shows one photo from a set, as [Opening photos](#opening-photos) describes, filling the opening with a centered crop. On desktop the ivory panel sits centered on the left over the photo, starting at the header's edge in line with the logo, 44% of the photo's width with 30px inside, and at least tall enough to cover a fifth of the photo; its heading is 50px, stepping down only where the panel is too narrow. The panel starts with the heading. The strip runs the full width of the screen in three equal columns, each one link across its whole column, with its arrow 14px after the label. On tablets and phones the panel runs the full width above the strip, the photo fills the space above it, and the strip's links are compact 44px rows. On a screen too short for the panel and the strip, the opening grows rather than cutting anything off. The heading sets in three or four balanced lines; words joined by a non-breaking space, such as "Greater&nbsp;Kalamazoo", stay on one line, and on the narrowest phones the heading steps just under the display size so they fit. |
 | Page intro | A page's label, main heading and one line, for every page but Home. The heading and line sit in the photo-and-text split's two columns, lined up at the bottom, and stack where the split stacks; Contact lines its line up with "Call" instead. 40px separates the intro from the section after it (30px on Contact). |
-| Numbered section heading | A number and label, the section heading and a line beside it. |
+| Numbered section heading | A number and label, the section heading and a line beside it, lined up at the bottom. |
 | Cards: one large beside two | Static cards, each photo and line editable. |
 | Cards: three-column grid | Static cards in three columns. |
-| Numbered cards on warm ivory | Three numbered cards on a warm ivory band. On phones they become plain rows separated by dividers. |
+| Numbered cards on warm ivory | Three numbered cards on a warm ivory band, each a white card with its number above its 24px title, set apart by space with no divider between them. On phones they become plain rows separated by dividers. |
 | Where we build on charcoal | The places we build beside a photo; its section is the opening strip's "Where we build" target. |
 | Photo panel on charcoal | A photo with a label, heading, line and link. |
 | Numbered stages on charcoal | Five numbered steps as text. |
