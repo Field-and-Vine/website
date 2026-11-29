@@ -4,6 +4,10 @@
  * but only to just below the top of the screen, where the header covers it.
  * Before it scrolls, this brings that field into view below the header, using
  * the page's scroll padding, so Fluent Forms finds it in view and leaves it.
+ *
+ * It also makes sure the browser's own validation is off on every form, as
+ * inc/forms.php sets in the page, so a malformed email address shows the
+ * field's message rather than the browser's bubble.
  */
 ( function ( $ ) {
 	'use strict';
@@ -38,6 +42,8 @@
 			group.scrollIntoView( { block: 'start', behavior: 'instant' } );
 		}
 	}
+
+	$( '.frm-fluent-form' ).attr( 'novalidate', 'novalidate' );
 
 	$( document.body ).on( 'fluentform_validation_failed fluentform_submission_failed', '.frm-fluent-form', reveal );
 }( window.jQuery ) );
