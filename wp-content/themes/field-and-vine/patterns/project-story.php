@@ -3,7 +3,7 @@
  * Title: Project story: the setting and the home
  * Slug: field-and-vine/project-story
  * Categories: field-and-vine-entries
- * Description: "The setting" and "The home", each a heading styled as a label with its text below, beside a photo. For commercial work, change "The home" to "The building".
+ * Description: "The setting" and "The home", each a heading styled as a label with its text below. The page sets it after the gallery's first row, beside the next landscape photo in the gallery, or on its own when no photo is left for it. For commercial work, change "The home" to "The building".
  * Post Types: fv_project, page
  *
  * @package Field_And_Vine
@@ -43,9 +43,6 @@ defined( 'ABSPATH' ) || exit;
 </div>
 <!-- /wp:group -->
 
-<!-- wp:image {"aspectRatio":"3/2","scale":"cover","sizeSlug":"large"} -->
-<figure class="wp-block-image size-large"><img alt="" style="aspect-ratio:3/2;object-fit:cover"/></figure>
-<!-- /wp:image -->
 </div>
 <!-- /wp:group -->
 </section>

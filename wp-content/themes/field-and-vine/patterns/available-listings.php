@@ -3,7 +3,7 @@
  * Title: Available listings
  * Slug: field-and-vine/available-listings
  * Categories: field-and-vine-galleries
- * Description: Our listings in Order, each tagged with its type, followed by the "Nothing listed?" card, which stays in place. No pricing.
+ * Description: Our listings in Order as listing rows, one card to a row with its image on the left and its text on the right, each tagged with its type, followed by the "Nothing listed that fits?" card as the last row, which stays in place. No pricing.
  *
  * @package Field_And_Vine
  */
@@ -71,7 +71,7 @@ defined( 'ABSPATH' ) || exit;
 <!-- /wp:paragraph -->
 
 <!-- wp:heading {"level":3} -->
-<h3 class="wp-block-heading">Nothing listed?</h3>
+<h3 class="wp-block-heading">Nothing listed that fits?</h3>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph {"fontSize":"small"} -->

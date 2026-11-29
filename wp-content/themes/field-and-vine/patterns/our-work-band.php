@@ -3,7 +3,7 @@
  * Title: Remodels and commercial band
  * Slug: field-and-vine/our-work-band
  * Categories: field-and-vine-galleries
- * Description: The warm ivory band below the homes: a line presenting remodels and commercial buildouts as work we take on, their cards in Order, and an invitation to get in touch.
+ * Description: The warm ivory band below the homes: a line presenting remodels and commercial buildouts as work we take on, their cards in Order with any text card in the same rows, and an invitation to get in touch.
  *
  * @package Field_And_Vine
  */
@@ -32,8 +32,10 @@ defined( 'ABSPATH' ) || exit;
 </div>
 <!-- /wp:group -->
 
-<!-- wp:query {"queryId":3,"query":{"perPage":100,"pages":0,"offset":0,"postType":"fv_project","order":"asc","orderBy":"menu_order","author":"","search":"","exclude":[],"sticky":"","inherit":false,"fvType":["remodel","commercial"]},"className":"fv-query-grid"} -->
-<div class="wp-block-query fv-query-grid">
+<!-- wp:group {"className":"fv-card-set","layout":{"type":"default"}} -->
+<div class="wp-block-group fv-card-set">
+<!-- wp:query {"queryId":3,"query":{"perPage":100,"pages":0,"offset":0,"postType":"fv_project","order":"asc","orderBy":"menu_order","author":"","search":"","exclude":[],"sticky":"","inherit":false,"fvType":["remodel","commercial"]},"className":"fv-query-contents"} -->
+<div class="wp-block-query fv-query-contents">
 <!-- wp:post-template {"className":"fv-cards"} -->
 
 <!-- wp:group {"className":"is-style-fv-card","layout":{"type":"default"}} -->
@@ -61,6 +63,28 @@ defined( 'ABSPATH' ) || exit;
 <!-- /wp:post-template -->
 </div>
 <!-- /wp:query -->
+
+<!-- wp:group {"className":"is-style-fv-card fv-text-card","layout":{"type":"default"}} -->
+<div class="wp-block-group is-style-fv-card fv-text-card">
+<!-- wp:group {"className":"fv-card-body","layout":{"type":"default"}} -->
+<div class="wp-block-group fv-card-body">
+<!-- wp:paragraph {"className":"is-style-fv-label"} -->
+<p class="is-style-fv-label">[Location]</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3,"fontSize":"card-title"} -->
+<h3 class="wp-block-heading has-card-title-font-size">[Work shown in text only]</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"fontSize":"small"} -->
+<p class="has-small-font-size">[One line on the work]</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+</div>
+<!-- /wp:group -->
+</div>
+<!-- /wp:group -->
 
 <!-- wp:paragraph {"className":"is-style-fv-arrow"} -->
 <p class="is-style-fv-arrow"><a href="/contact/">Contact us</a></p>

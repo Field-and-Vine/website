@@ -3,7 +3,7 @@
  * Title: Our work, first three
  * Slug: field-and-vine/home-work
  * Categories: field-and-vine-galleries
- * Description: Home's run of our work: a numbered heading, the first three custom homes in Order as one large card beside two, and a link to Our Work.
+ * Description: Home's run of our work: a numbered heading, the first three custom homes in Order as one large card beside two stacked cards on the three-column grid, and a link to Our Work.
  *
  * @package Field_And_Vine
  */
@@ -32,9 +32,9 @@ defined( 'ABSPATH' ) || exit;
 </div>
 <!-- /wp:group -->
 
-<!-- wp:query {"queryId":4,"query":{"perPage":3,"pages":0,"offset":0,"postType":"fv_project","order":"asc","orderBy":"menu_order","author":"","search":"","exclude":[],"sticky":"","inherit":false,"fvType":["new-home"]},"className":"fv-query-feature"} -->
-<div class="wp-block-query fv-query-feature">
-<!-- wp:post-template {"className":"fv-cards"} -->
+<!-- wp:query {"queryId":4,"query":{"perPage":3,"pages":0,"offset":0,"postType":"fv_project","order":"asc","orderBy":"menu_order","author":"","search":"","exclude":[],"sticky":"","inherit":false,"fvType":["new-home"]},"className":"fv-query-gallery"} -->
+<div class="wp-block-query fv-query-gallery">
+<!-- wp:post-template {"className":"fv-cards fv-card-gallery"} -->
 
 <!-- wp:group {"className":"is-style-fv-card","layout":{"type":"default"}} -->
 <div class="wp-block-group is-style-fv-card">

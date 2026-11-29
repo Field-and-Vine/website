@@ -3,7 +3,7 @@
  * Title: Project gallery: photos and facts
  * Slug: field-and-vine/project-gallery
  * Categories: field-and-vine-entries
- * Description: The page's photos and facts row. The first photo leads and the facts row (Setting, Type, Completed and Style from the Project details) shows directly below it, then the rest of the photos, set in rows by their own shape. Tapping a photo opens it larger.
+ * Description: The page's photos and facts row. The first photo leads and the facts row (Setting, Type, Completed and Style from the Project details) shows directly below it, then the rest of the photos in landscape pairs, portrait pairs and full-width photos, with the Project story set after the first row beside the next landscape photo. Tapping a photo opens it larger.
  * Post Types: fv_project
  *
  * @package Field_And_Vine
