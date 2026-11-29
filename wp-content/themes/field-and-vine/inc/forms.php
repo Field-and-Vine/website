@@ -6,7 +6,8 @@
  * own public stylesheets loads: its default visual stylesheet is turned off
  * with its own filter, and its layout stylesheet, whose few rules the form
  * uses are carried in style.css, is taken out before the page prints its
- * styles. A small script keeps the form's first error in sight below the
+ * styles. The browser's own validation is turned off, so Fluent Forms shows
+ * every error. A small script keeps the form's first error in sight below the
  * sticky header.
  *
  * @package Field_And_Vine
@@ -15,6 +16,24 @@
 defined( 'ABSPATH' ) || exit;
 
 add_filter( 'fluentform/load_default_public', '__return_false' );
+
+/**
+ * Turns off the browser's own validation on every Fluent Forms form. An email
+ * field is a native email input, so without this the browser stops a send
+ * with a malformed address and shows its own bubble, and Fluent Forms never
+ * shows the field's message. Fluent Forms still checks every field in the
+ * visitor's browser before sending and again on the server.
+ *
+ * @param array $attributes The form element's attributes.
+ * @return array
+ */
+function field_and_vine_form_novalidate( $attributes ) {
+	if ( is_array( $attributes ) ) {
+		$attributes['novalidate'] = 'novalidate';
+	}
+	return $attributes;
+}
+add_filter( 'fluentform/form_attributes', 'field_and_vine_form_novalidate' );
 
 /**
  * Takes Fluent Forms' public stylesheets out of the page. A block theme
