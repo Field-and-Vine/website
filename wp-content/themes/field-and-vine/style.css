@@ -430,7 +430,8 @@ label:has(+ input, + select, + textarea) {
 	margin-block-start: var(--fv-s3);
 }
 
-.fv-intro > .is-style-fv-label {
+.fv-intro > .is-style-fv-label,
+.fv-intro > .fv-tag {
 	margin-block-end: var(--fv-s2);
 }
 
