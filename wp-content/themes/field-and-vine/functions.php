@@ -16,5 +16,7 @@ require_once __DIR__ . '/inc/setup.php';
 require_once __DIR__ . '/inc/site-links.php';
 require_once __DIR__ . '/inc/blocks.php';
 require_once __DIR__ . '/inc/galleries.php';
+require_once __DIR__ . '/inc/opening.php';
+require_once __DIR__ . '/inc/placeholders.php';
 require_once __DIR__ . '/inc/entry-layouts.php';
 require_once __DIR__ . '/inc/forms.php';

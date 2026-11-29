@@ -5,7 +5,7 @@
  * Categories: header
  * Block Types: core/template-part/header
  * Inserter: no
- * Description: The ivory header: the logo linking to Home, the menu with the current page underlined, the phone number from Settings → Site details and the Contact button. The folded menu also lists Contact, since it covers the header when open.
+ * Description: The ivory header: the logo linking to Home, the menu with the current page underlined and the Contact button. The folded menu also lists Contact, since it covers the header when open.
  *
  * @package Field_And_Vine
  */
@@ -36,10 +36,6 @@ $field_and_vine_menu = array(
 			<?php endforeach; ?>
 				<!-- wp:navigation-link <?php echo wp_json_encode( array( 'label' => __( 'Contact', 'field-and-vine' ), 'url' => '/contact/', 'kind' => 'custom', 'isTopLevelLink' => true, 'className' => 'fv-menu-contact' ) ); ?> /-->
 			<!-- /wp:navigation -->
-
-			<!-- wp:paragraph {"className":"fv-header-phone","metadata":{"bindings":{"content":{"source":"field-and-vine/site-links","args":{"key":"phone_link"}}}}} -->
-			<p class="fv-header-phone"></p>
-			<!-- /wp:paragraph -->
 
 			<!-- wp:buttons {"className":"fv-header-buttons"} -->
 			<div class="wp-block-buttons fv-header-buttons">

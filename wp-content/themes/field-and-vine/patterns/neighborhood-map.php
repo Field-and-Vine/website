@@ -3,7 +3,7 @@
  * Title: Neighborhood map
  * Slug: field-and-vine/neighborhood-map
  * Categories: field-and-vine-sections
- * Description: The illustrative Belle Meade plan in brand colors, with its lots numbered and no sale or build status, and an invitation to ask what is available.
+ * Description: The illustrative Belle Meade plan in brand colors, with its lots numbered and no sale or build status, and an invitation to ask what is available. Its section's anchor, lot-map, is the target of the page's "View the lot map" link.
  *
  * @package Field_And_Vine
  */
@@ -12,8 +12,8 @@ defined( 'ABSPATH' ) || exit;
 
 $field_and_vine_map = field_and_vine_theme_file_path_url( 'assets/images/belle-meade-map.svg' );
 ?>
-<!-- wp:group {"tagName":"section","align":"full","className":"fv-section","layout":{"type":"constrained"}} -->
-<section class="wp-block-group alignfull fv-section">
+<!-- wp:group {"tagName":"section","anchor":"lot-map","align":"full","className":"fv-section","layout":{"type":"constrained"}} -->
+<section id="lot-map" class="wp-block-group alignfull fv-section">
 <!-- wp:group {"className":"fv-head","layout":{"type":"default"}} -->
 <div class="wp-block-group fv-head">
 <!-- wp:group {"className":"fv-head-title","layout":{"type":"default"}} -->
