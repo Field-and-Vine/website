@@ -3,7 +3,7 @@
  * Title: Opening
  * Slug: field-and-vine/opening
  * Categories: field-and-vine-sections
- * Description: Home only: a full-width photo with an ivory text panel, then a charcoal strip of three numbered links.
+ * Description: Home only: one photo from a set of three to five, chosen on each visit, with an ivory text panel, then a charcoal strip of three numbered links.
  *
  * @package Field_And_Vine
  */
@@ -12,16 +12,12 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <!-- wp:group {"tagName":"section","align":"full","className":"fv-opening","layout":{"type":"default"}} -->
 <section class="wp-block-group alignfull fv-opening">
-<!-- wp:image {"sizeSlug":"full","className":"fv-opening-photo"} -->
-<figure class="wp-block-image size-full fv-opening-photo"><img alt=""/></figure>
-<!-- /wp:image -->
+<!-- wp:gallery {"linkTo":"none","sizeSlug":"full","className":"fv-opening-photos"} -->
+<figure class="wp-block-gallery has-nested-images columns-default is-cropped fv-opening-photos"></figure>
+<!-- /wp:gallery -->
 
 <!-- wp:group {"className":"fv-opening-panel","layout":{"type":"default"}} -->
 <div class="wp-block-group fv-opening-panel">
-<!-- wp:paragraph {"className":"is-style-fv-label"} -->
-<p class="is-style-fv-label">[Label: custom home builder and where]</p>
-<!-- /wp:paragraph -->
-
 <!-- wp:heading {"level":1,"fontSize":"display"} -->
 <h1 class="wp-block-heading has-display-font-size">[One line on who we are]</h1>
 <!-- /wp:heading -->

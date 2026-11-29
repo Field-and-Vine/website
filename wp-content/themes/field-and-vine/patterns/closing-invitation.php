@@ -3,7 +3,7 @@
  * Title: Closing invitation
  * Slug: field-and-vine/closing-invitation
  * Categories: field-and-vine-contact
- * Description: A card inviting the reader to get in touch, worded for its page, with the Contact us button and the phone number and email address from Settings → Site details.
+ * Description: A card inviting the reader to get in touch, worded for its page, ending with the Contact us button. The phone number and email address are in the footer.
  *
  * @package Field_And_Vine
  */
@@ -29,18 +29,6 @@ defined( 'ABSPATH' ) || exit;
 <!-- /wp:button -->
 </div>
 <!-- /wp:buttons -->
-
-<!-- wp:group {"className":"fv-ways","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"center"}} -->
-<div class="wp-block-group fv-ways">
-<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"field-and-vine/site-links","args":{"key":"phone_link"}}}}} -->
-<p></p>
-<!-- /wp:paragraph -->
-
-<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"field-and-vine/site-links","args":{"key":"email_link"}}}}} -->
-<p></p>
-<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
 </div>
 <!-- /wp:group -->
 </section>

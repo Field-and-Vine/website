@@ -7,7 +7,7 @@ Description: Block theme for field-vine.com. It carries the Screen Brand Standar
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Version: 0.6.0
+Version: 0.7.0
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: field-and-vine
@@ -47,6 +47,15 @@ Text Domain: field-and-vine
 	--fv-accent: var(--fv-bronze);
 	--fv-focus: var(--fv-charcoal);
 	--fv-divider: var(--fv-rule);
+}
+
+/*
+ * The header's side margins: about 4.5% of the screen on desktop, and never
+ * less than the page's side margin. On desktop Home's opening panel starts at
+ * the same edge, so it lines up with the logo.
+ */
+body {
+	--fv-edge: max(var(--wp--style--root--padding-left), 4.5vw);
 }
 
 .has-charcoal-background-color {
@@ -89,7 +98,7 @@ img {
  * enough weight to apply in the editor too. Rules further down that add a
  * margin to a particular child use at least the same weight.
  */
-:root :is(.fv-grid-3, .fv-cards, .fv-listings, .fv-feature, .fv-stack, .fv-panel, .fv-panel-text, .fv-panel-item, .fv-places, .fv-stages, .fv-stage, .fv-split, .fv-split-text, .fv-story, .fv-story-text, .fv-story-part, .fv-facts, .fv-fact, .fv-contact, .fv-contact-details, .fv-detail, .fv-card-body, .is-style-fv-card, .fv-point, .fv-head, .fv-head-title, .fv-intro-row, .fv-invitation-card, .fv-opening, .fv-opening-panel, .fv-strip-items, .fv-strip-item, .fv-footer-columns, .fv-footer-columns > *, .fv-footer-base, .fv-footer-end, .fv-header-bar, .fv-header-tools, .fv-ways, .fv-link-row) > * {
+:root :is(.fv-grid-3, .fv-cards, .fv-listings, .fv-feature, .fv-stack, .fv-panel, .fv-panel-text, .fv-panel-item, .fv-places, .fv-stages, .fv-stage, .fv-split, .fv-split-text, .fv-story, .fv-story-text, .fv-story-part, .fv-facts, .fv-fact, .fv-contact, .fv-contact-details, .fv-detail, .fv-card-body, .is-style-fv-card, .fv-point, .fv-head, .fv-head-title, .fv-intro-row, .fv-invitation-card, .fv-opening, .fv-opening-panel, .fv-strip-items, .fv-strip-item, .fv-footer-columns, .fv-footer-columns > *, .fv-footer-base, .fv-footer-end, .fv-header-bar, .fv-header-tools, .fv-link-row) > * {
 	margin-block: 0;
 }
 
@@ -110,32 +119,40 @@ a:hover {
 	text-decoration-color: var(--fv-accent);
 }
 
-/* Links that sit without an underline gain it on hover, in bronze. */
-.fv-header a,
-.fv-footer a,
-.is-style-fv-arrow a,
+/*
+ * Links that sit without an underline gain it on hover, in bronze. The
+ * underline is there at rest without color, so it can fade in.
+ */
+:is(.fv-header, .fv-footer, .is-style-fv-arrow, .fv-contact-details) a:not(.wp-element-button) {
+	text-decoration-line: underline;
+	text-decoration-color: transparent;
+}
+
+:is(.fv-header, .fv-footer, .is-style-fv-arrow, .fv-contact-details) a:not(.wp-element-button):hover {
+	text-decoration-color: var(--fv-accent);
+}
+
 .fv-strip-link a,
-.fv-ways a,
-.fv-contact-details a,
 .wp-block-post-title a,
 .wp-block-heading a {
 	text-decoration: none;
-}
-
-.fv-header a:hover,
-.fv-footer a:hover,
-.is-style-fv-arrow a:hover,
-.fv-ways a:hover,
-.fv-contact-details a:hover {
-	text-decoration: underline;
-	text-decoration-color: var(--fv-accent);
-	text-decoration-thickness: 1px;
 }
 
 /* Text 24px and larger turns bronze on hover. */
 .wp-block-heading a:hover,
 .wp-block-post-title a:hover {
 	color: var(--fv-accent);
+}
+
+/* Hover color changes fade over 250ms. Nothing moves for visitors who ask for reduced motion (see the end of this file). */
+a,
+.wp-element-button,
+.wp-block-button__link,
+.fluentform .ff-btn-submit,
+.wp-block-navigation__responsive-container-open,
+.wp-block-navigation__responsive-container-close,
+.fv-viewer-button {
+	transition: color 250ms, background-color 250ms, border-color 250ms, text-decoration-color 250ms;
 }
 
 /* ---------- Components: buttons ---------- */
@@ -601,18 +618,14 @@ label:has(+ input, + select, + textarea) {
 	padding-block-start: 0;
 }
 
-/* A page's intro sits close to the section it introduces. */
+/* 40px separates a page's intro from the section that follows it, or from the band that starts it. */
 .fv-intro {
-	padding-block: var(--fv-s4) var(--fv-s3);
+	padding-block: var(--fv-s4);
 }
 
-.fv-intro + .fv-section:not(.has-background),
+.fv-intro.fv-section + .fv-section:not(.has-background),
 .fv-intro + .fv-content > .fv-section:first-child:not(.has-background) {
-	padding-block-start: var(--fv-s3);
-}
-
-.fv-intro + .fv-content > .fv-section.has-background:first-child {
-	margin-block-start: var(--fv-s3);
+	padding-block-start: 0;
 }
 
 .fv-intro > .is-style-fv-label,
@@ -651,6 +664,25 @@ label:has(+ input, + select, + textarea) {
 .fv-link-row {
 	margin-block-start: var(--fv-s3);
 	gap: var(--fv-s2) var(--fv-s4);
+}
+
+/*
+ * In a page's intro, the heading and its line sit in the photo-and-text
+ * split's two columns, the heading in the photo's and the line in the
+ * text's, both lined up at the bottom. Where the split stacks, so does the intro.
+ */
+@media (min-width: 861px) {
+	.fv-intro-row {
+		display: grid;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		gap: var(--fv-s3) var(--fv-s5);
+		align-items: end;
+	}
+
+	.fv-intro-row > .wp-block-heading,
+	.fv-intro-line {
+		max-width: none;
+	}
 }
 
 /* Section heading: label and heading, with a line beside them. */
@@ -886,6 +918,11 @@ label:has(+ input, + select, + textarea) {
 
 .fv-split > * {
 	margin: 0;
+}
+
+/* Text shorter than its photo is centered beside it; when the text is taller, the photo starts at the top of the row. */
+.fv-split > .wp-block-image {
+	align-self: start;
 }
 
 .fv-split img {
@@ -1149,31 +1186,27 @@ label:has(+ input, + select, + textarea) {
 	max-width: 540px;
 }
 
-.fv-ways {
-	gap: var(--fv-s1) var(--fv-s3);
-	font-size: var(--wp--preset--font-size--small);
-	border: 1px solid var(--fv-rule);
-	border-radius: var(--fv-radius);
-	padding: 10px 20px;
-	background: var(--fv-ivory);
-}
-
-.fv-ways:not(:has(p)) {
-	display: none;
-}
-
-.fv-ways a {
-	display: inline-flex;
-	align-items: center;
-	min-height: 44px;
-}
-
 /* Contact. */
 .fv-contact {
 	display: grid;
 	grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
 	gap: var(--fv-s4);
 	align-items: start;
+}
+
+/* On Contact, the form's card and the details start 30px below the introduction, with nothing between them. */
+.fv-intro.fv-section:has(+ .fv-contact-section) {
+	padding-block-end: 30px;
+}
+
+/* In two columns, the introduction's line starts where the details column, and its "Call", start. */
+@media (min-width: 861px) {
+	.fv-intro:has(+ .fv-contact-section) .fv-intro-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+		gap: var(--fv-s3) var(--fv-s4);
+		align-items: end;
+	}
 }
 
 .fv-contact > * {
@@ -1317,9 +1350,8 @@ label:has(+ input, + select, + textarea) {
 }
 
 .fv-opening {
-	/* Where the content grid starts, and the panel's side padding: 40px, or less where the margin is narrower. */
+	/* Where the content grid starts, which the panel's text follows on tablets and phones. */
 	--fv-grid-left: max(var(--wp--style--root--padding-left), calc((100% - var(--wp--style--global--content-size)) / 2));
-	--fv-panel-pad: min(var(--fv-s4), var(--fv-grid-left));
 	position: relative;
 	display: grid;
 	align-items: center;
@@ -1348,27 +1380,36 @@ label:has(+ input, + select, + textarea) {
 	border-radius: 0;
 }
 
+/* The image the opening's script fills in (inc/opening.php) stays out of the way until it has its photo. */
+.fv-opening-photo img[hidden] {
+	display: none;
+}
+
+/*
+ * On desktop the panel sits over the photo's left side, starting at the
+ * header's edge so it lines up with the logo, about 44% of the photo's width,
+ * with 30px inside it. It is at least tall enough to cover about a fifth of
+ * the photo (0.2 / 0.44 of the first screen's opening), with its text
+ * centered in it.
+ */
 .fv-opening-panel {
 	position: relative;
 	z-index: 1;
 	box-sizing: border-box;
-	width: calc(min(640px, 100% - 2 * var(--fv-grid-left)) + 2 * var(--fv-panel-pad));
-	margin: 0 0 0 calc(var(--fv-grid-left) - var(--fv-panel-pad)) !important;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	width: 44%;
+	min-height: calc((100svh - var(--fv-header-height) - var(--wp-admin--admin-bar--height, 0px) - var(--fv-strip-height)) * 0.4545);
+	margin: 0 0 0 var(--fv-edge) !important;
 	background: var(--fv-ivory);
-	padding: var(--fv-s4) var(--fv-panel-pad);
+	padding: 30px;
 	border-radius: var(--fv-radius);
 }
 
-/* Where the side margin is under 64px, the panel starts at the screen's edge, with its text still on the grid. */
-@media (max-width: 1279px) {
-	.fv-opening {
-		--fv-panel-pad: var(--fv-grid-left);
-	}
-
-	.fv-opening-panel {
-		border-top-left-radius: 0;
-		border-bottom-left-radius: 0;
-	}
+/* In the editor, the set of opening photos shows as a gallery above the panel. */
+.fv-opening > .fv-opening-photos {
+	margin-block-end: var(--fv-s3);
 }
 
 /*
@@ -1397,6 +1438,9 @@ label:has(+ input, + select, + textarea) {
 
 	.fv-opening-panel {
 		width: 100%;
+		min-height: 0;
+		margin: 0 !important;
+		padding: var(--fv-s4) var(--fv-grid-left);
 		border-radius: 0;
 	}
 }
@@ -1405,7 +1449,6 @@ label:has(+ input, + select, + textarea) {
 	margin: 0;
 }
 
-.fv-opening-panel > .is-style-fv-label,
 .fv-opening-panel > .wp-block-heading {
 	margin-bottom: var(--fv-s2);
 }
@@ -1422,6 +1465,26 @@ label:has(+ input, + select, + textarea) {
 	max-width: 10.5em;
 }
 
+/* On desktop the heading is 50px, stepping down only where the panel is too narrow for "Greater Kalamazoo" at that size. */
+@media (min-width: 901px) {
+	.fv-opening-panel > .wp-block-heading {
+		font-size: min(50px, calc((44vw - 60px) / 8.2)) !important;
+	}
+}
+
+/*
+ * On desktop the strip runs the full width of the screen in three equal
+ * columns, each link's text starting the header's edge in from its column's
+ * left side, with its arrow 14px after the label. Each column is one link.
+ */
+.fv-strip.has-global-padding {
+	padding-inline: 0;
+}
+
+.fv-strip > .fv-strip-items {
+	max-width: none;
+}
+
 .fv-strip-items {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1431,16 +1494,11 @@ label:has(+ input, + select, + textarea) {
 .fv-strip-item {
 	position: relative;
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	align-items: end;
-	gap: 0 var(--fv-s2);
-	padding: var(--fv-s3) var(--fv-s3) var(--fv-s3) 0;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: end;
+	padding: var(--fv-s3) var(--fv-s3) var(--fv-s3) var(--fv-edge);
 	border-right: 1px solid var(--fv-rule-dark);
 	margin: 0;
-}
-
-.fv-strip-item + .fv-strip-item {
-	padding-left: var(--fv-s3);
 }
 
 .fv-strip-item:last-child {
@@ -1477,11 +1535,10 @@ label:has(+ input, + select, + textarea) {
 	inset: 0;
 }
 
-.fv-strip-item::after {
+.fv-strip-link::after {
 	content: "→";
-	grid-column: 2;
-	grid-row: 1 / span 2;
-	align-self: end;
+	content: "→" / "";
+	margin-left: 14px;
 	color: var(--fv-light-bronze);
 	font-size: 18px;
 }
@@ -1525,8 +1582,18 @@ label:has(+ input, + select, + textarea) {
 	}
 }
 
+/* The header spans the screen with the header's edge on each side, so the logo and the Contact button sit the same distance from the sides. */
 .fv-header {
 	border-bottom: 1px solid var(--fv-rule);
+}
+
+.fv-header.has-global-padding {
+	padding-left: var(--fv-edge);
+	padding-right: var(--fv-edge);
+}
+
+.fv-header > .fv-header-bar {
+	max-width: none;
 }
 
 .fv-header-bar {
@@ -1565,25 +1632,10 @@ label:has(+ input, + select, + textarea) {
 	flex-shrink: 0;
 }
 
-.fv-header-phone a,
-.fv-menu .wp-block-navigation-item__content {
-	white-space: nowrap;
-}
-
-.fv-header-phone a {
-	display: inline-flex;
-	align-items: center;
-	min-height: 44px;
-	white-space: nowrap;
-}
-
+/* The Contact button keeps its keyboard focus outline and, on the Contact page, takes no current-page underline. */
 .fv-header-contact .wp-block-button__link {
 	min-height: 44px;
 	padding: 0 20px;
-}
-
-.fv-header-contact .wp-block-button__link[aria-current="page"] {
-	box-shadow: 0 4px 0 -1px var(--fv-bronze);
 }
 
 .fv-menu {
@@ -1594,11 +1646,14 @@ label:has(+ input, + select, + textarea) {
 	gap: 32px;
 }
 
-.fv-menu .wp-block-navigation-item__content {
+/* The menu's links are underlined with a border, bronze on hover and for the current page, including Contact in the open menu. */
+.fv-header .fv-menu .wp-block-navigation-item__content {
 	display: inline-flex;
 	align-items: center;
 	min-height: 44px;
 	padding: 0;
+	white-space: nowrap;
+	text-decoration: none;
 	border-bottom: 1px solid transparent;
 }
 
@@ -1606,7 +1661,7 @@ label:has(+ input, + select, + textarea) {
 	border-bottom-color: var(--fv-bronze);
 }
 
-.fv-menu .wp-block-navigation-item__content:hover {
+.fv-header .fv-menu .wp-block-navigation-item__content:hover {
 	text-decoration: none;
 	border-bottom-color: var(--fv-bronze);
 }
@@ -1621,8 +1676,10 @@ label:has(+ input, + select, + textarea) {
 	color: var(--fv-charcoal);
 }
 
+/* The open menu appears in place, without sliding or fading in. */
 .fv-menu .wp-block-navigation__responsive-container.is-menu-open {
-	padding: var(--fv-s3) var(--wp--style--root--padding-right) var(--fv-s4) var(--wp--style--root--padding-left);
+	padding: var(--fv-s3) var(--fv-edge) var(--fv-s4);
+	animation: none;
 }
 
 .fv-menu .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content {
@@ -1649,8 +1706,8 @@ label:has(+ input, + select, + textarea) {
 
 /*
  * The menu folds into its "Menu" button below 1180px. The logo, the five
- * links, the phone number and Contact need about 960px plus the side margins,
- * so the full menu waits until they fit on one line with room to spare.
+ * links and Contact need about 850px plus the side margins, so the full menu
+ * waits until they fit on one line with room to spare.
  */
 @media (max-width: 1179px) {
 	.fv-menu .wp-block-navigation__responsive-container-open:not(.always-shown) {
@@ -1675,7 +1732,7 @@ label:has(+ input, + select, + textarea) {
 	}
 }
 
-/* Phones: the logo and Menu on the first row, the phone number and Contact on the second. */
+/* Phones: the logo and Menu on the first row, and Contact on the second, at the right. */
 @media (max-width: 600px) {
 	.fv-header-bar {
 		flex-wrap: wrap !important;
@@ -1692,13 +1749,9 @@ label:has(+ input, + select, + textarea) {
 		margin-left: auto !important;
 	}
 
-	.fv-header-phone,
 	.fv-header-buttons {
 		order: 3;
-	}
-
-	.fv-header-phone {
-		flex: 1 0 auto;
+		margin-left: auto !important;
 	}
 
 	.fv-header-bar::after {
@@ -1716,7 +1769,7 @@ label:has(+ input, + select, + textarea) {
 /* ---------- Footer ---------- */
 
 .fv-footer {
-	padding-block-start: var(--fv-s4);
+	padding-block-start: var(--fv-s5);
 	font-size: var(--wp--preset--font-size--small);
 }
 
@@ -1744,8 +1797,13 @@ label:has(+ input, + select, + textarea) {
 	margin-block-start: 8px;
 }
 
+/*
+ * The logo's file keeps clear space around its artwork: at 175px wide, 12.5px
+ * at the left and 10.9px at the top. Negative margins cancel it, so the
+ * artwork lines up with the text below it and the tops of the column headings.
+ */
 .fv-footer-brand > .fv-footer-logo {
-	margin: 0 0 var(--fv-s3);
+	margin: -10.875px 0 var(--fv-s3) -12.5px;
 }
 
 .fv-footer-logo img {
@@ -1762,7 +1820,6 @@ label:has(+ input, + select, + textarea) {
 	margin-block-start: var(--fv-s2);
 	font-size: var(--wp--preset--font-size--small);
 	letter-spacing: 0.02em;
-	color: var(--fv-light-sage);
 }
 
 .fv-footer-heading.wp-block-heading {
@@ -1788,6 +1845,20 @@ label:has(+ input, + select, + textarea) {
 	padding-block: var(--fv-s3);
 	gap: var(--fv-s2);
 	font-size: var(--wp--preset--font-size--small);
+}
+
+/* Wider than phones, the bottom row uses the columns above it: the copyright under the brand, the coordinates under Visit or call, and Privacy with any social links under Explore. */
+@media (min-width: 761px) {
+	.fv-footer-base.is-layout-flex {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+		gap: var(--fv-s4);
+		align-items: center;
+	}
+
+	.fv-footer-end {
+		justify-content: flex-start;
+	}
 }
 
 .fv-footer-base > * {
@@ -1894,18 +1965,21 @@ label:has(+ input, + select, + textarea) {
 	}
 }
 
-/* Up to tablets, the strip's three links are compact 44px rows: number, link and arrow on one line. */
+/* Up to tablets, the strip's three links are compact 44px rows on the content width: number, link and arrow on one line. */
 @media (max-width: 860px) {
 	:root {
 		--fv-strip-height: 134px;
+	}
+
+	.fv-strip.has-global-padding {
+		padding-inline: var(--wp--style--root--padding-left) var(--wp--style--root--padding-right);
 	}
 
 	.fv-strip-items {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.fv-strip-item,
-	.fv-strip-item + .fv-strip-item {
+	.fv-strip-item {
 		grid-template-columns: 28px minmax(0, 1fr) auto;
 		align-items: center;
 		min-height: 44px;
@@ -1923,10 +1997,18 @@ label:has(+ input, + select, + textarea) {
 		grid-row: 1;
 	}
 
+	.fv-strip-link::after {
+		content: none;
+	}
+
 	.fv-strip-item::after {
+		content: "→";
+		content: "→" / "";
 		grid-column: 3;
 		grid-row: 1;
 		align-self: center;
+		color: var(--fv-light-bronze);
+		font-size: 18px;
 	}
 
 	.fv-strip-item:last-child {
@@ -2016,6 +2098,31 @@ label:has(+ input, + select, + textarea) {
 		font-size: 28px;
 	}
 
+	/* A warm ivory band of numbered cards becomes plain rows separated by dividers. */
+	.fv-section.has-warm-ivory-background-color .fv-grid-3:has(> .fv-point > .fv-number) {
+		gap: 0;
+	}
+
+	.fv-section.has-warm-ivory-background-color .fv-point:has(> .fv-number) {
+		background: none;
+		border: 0;
+		border-radius: 0;
+		padding: var(--fv-s3) 0;
+	}
+
+	.fv-section.has-warm-ivory-background-color .fv-point:has(> .fv-number) + .fv-point {
+		border-top: 1px solid var(--fv-rule);
+	}
+
+	.fv-section.has-warm-ivory-background-color .fv-point:has(> .fv-number):first-child {
+		padding-top: var(--fv-s1);
+	}
+
+	.fv-section.has-warm-ivory-background-color .fv-point > .fv-number {
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+
 	.fv-section.has-warm-ivory-background-color > .is-style-fv-arrow {
 		margin-block-start: var(--fv-s2);
 	}
@@ -2047,8 +2154,30 @@ label:has(+ input, + select, + textarea) {
 		margin-bottom: var(--fv-s1);
 	}
 
+	/*
+	 * Visit or call in two groups: the address, "Visits by appointment" and
+	 * Directions 8px apart, then the phone number and email address, each a
+	 * 44px row. Directions' 44px target reaches into the space around it
+	 * without moving the lines, and the groups sit 32px apart between their
+	 * lines of text.
+	 */
 	.fv-footer-columns > .fv-footer-contact > p:has(> a) {
 		margin-block-start: 0;
+	}
+
+	.fv-footer-contact > p:has(> a:not([href^="tel:"]):not([href^="mailto:"])) {
+		margin-block-start: 8px;
+	}
+
+	.fv-footer-contact > p:has(> a:not([href^="tel:"]):not([href^="mailto:"])) > a {
+		display: inline-block;
+		min-height: 0;
+		padding-block: calc((44px - 1lh) / 2);
+		margin-block: calc((1lh - 44px) / 2);
+	}
+
+	.fv-footer-contact > p:not(:has(> a[href^="tel:"], > a[href^="mailto:"])) + p:has(> a[href^="tel:"], > a[href^="mailto:"]) {
+		margin-block-start: calc(32px - (44px - 1lh) / 2);
 	}
 
 	.fv-footer-base {
@@ -2159,7 +2288,6 @@ html:has(.fv-viewer[open]) {
 	line-height: 1;
 	white-space: nowrap;
 	cursor: pointer;
-	transition: background-color 250ms, color 250ms;
 }
 
 .fv-viewer-button:hover {
@@ -2167,14 +2295,18 @@ html:has(.fv-viewer[open]) {
 	color: var(--fv-ivory);
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.fv-viewer-button {
-		transition: none;
-	}
-}
+/* ---------- Reduced motion ---------- */
 
+/* For visitors who ask for reduced motion, nothing moves: no transitions, animations or smooth scrolling. */
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
+	}
+
+	*,
+	*::before,
+	*::after {
+		transition: none !important;
+		animation: none !important;
 	}
 }

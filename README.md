@@ -92,16 +92,18 @@ The fonts are served from `assets/fonts/`, so no page loads a font from Google o
 
 ### Header and footer
 
-- **Header:** the Secondary logo linking to Home, the menu (Our Work, How We Build, Available, Belle Meade, About), the phone number and the Contact button. The current page's menu link is underlined and marked for screen readers; a Project counts as Our Work and a Listing as Available. The header never wraps and no label in it breaks: below 1180px, before the full menu runs short of room, the menu folds into its "Menu" button, and on phones the phone number and Contact sit on a second row. The folded menu, which covers the header when open, ends with Contact. The header sticks to the top of the screen, below WordPress's admin bar when signed in; on phones the admin bar scrolls away and the header sticks to the very top.
-- **Footer:** the charcoal footer in four parts: the logo, description and license line; the office, "Visits by appointment", directions, phone and email; links to each menu page; and the copyright with the current year, the map coordinates linking to directions, the social links and Privacy. Social links show only when some are set.
+- **Header:** the Secondary logo linking to Home, the menu (Our Work, How We Build, Available, Belle Meade, About) and the Contact button, with no phone number. It spans the screen with the same margin on each side, about 4.5% of the screen's width and never less than the page's side margin (about 65px at 1440px), so the Contact button's right edge sits as far from the right side as the logo's left edge from the left, and the logo lines up with Home's opening panel. The current page's menu link is underlined and marked for screen readers, including Contact in the open menu; a Project counts as Our Work and a Listing as Available. The Contact button is marked for screen readers on the Contact page but takes no underline, and keeps its keyboard focus outline. The header never wraps and no label in it breaks: below 1180px, before the full menu runs short of room, the menu folds into its "Menu" button, and on phones Contact sits on a second row at the right. The folded menu, which covers the header when open, ends with Contact and opens in place, without sliding or fading in. The header sticks to the top of the screen, below WordPress's admin bar when signed in; on phones the admin bar scrolls away and the header sticks to the very top.
+- **Footer:** the charcoal footer in four parts: the logo, description and license line; the office, "Visits by appointment", directions, phone and email; links to each menu page; and the copyright with the current year, the map coordinates linking to directions, the social links and Privacy. Social links show only when some are set. The columns start 56px below the footer's top. The logo's file keeps clear space around its artwork, which negative margins cancel, so the artwork lines up with the text below it and the tops of the column headings. The license line is in the footer's ivory text color. Wider than phones, the bottom row uses the columns above it: the copyright under the logo's column, the coordinates under Visit or call, and Privacy with any social links under Explore; on phones the copyright has its own line, with the coordinates and Privacy below it. On phones Visit or call reads as two groups, the office lines with Directions and then the phone number and email address, with more space between the groups than within them, and each link stays a 44px tap target.
 
 ### Contact details in the design
 
-The header, footer, closing invitation and contact pattern show the company's contact details through the block binding source `field-and-vine/site-links`, built from Settings → Site details when a page is shown, so a change there reaches every page, including pages already built. Its keys are `phone_link`, `email_link`, `address_lines`, `directions_link`, `coordinates_link`, `license_line` and `copyright`. A paragraph whose detail is not set is left out.
+The footer and the contact pattern show the company's contact details through the block binding source `field-and-vine/site-links`, built from Settings → Site details when a page is shown, so a change there reaches every page, including pages already built. Its keys are `phone_link`, `email_link`, `address_lines`, `directions_link`, `coordinates_link`, `license_line` and `copyright`. A paragraph whose detail is not set is left out.
 
 ### Components
 
 `style.css` holds the components and states: filled and outline buttons, form fields with their labels above, cards (the block style **Card** on a Group), labels (**Label** on a Paragraph), arrow links (**Arrow link** on a Paragraph), tags, hover underlines and colors, the current-page underline and the keyboard focus outline, each in its light and charcoal form.
+
+- **Hover** color changes, including an underline appearing, fade over 250ms. For visitors who ask their device for reduced motion, nothing moves: no transitions, animations or smooth scrolling.
 
 - **Buttons** keep their label on one line.
 - **Tags** sit on a card's photo. A tag set directly in a section, such as a Project page's "Under construction", starts at the content width's edge.
@@ -119,7 +121,7 @@ The header, footer, closing invitation and contact pattern show the company's co
 
 The Contact page's form is a Fluent Forms form set to **Inherit Theme Style**, and `style.css` gives it the Screen Brand Standards' form fields, buttons and states: labels above white fields, the filled Send button with its hover, the keyboard focus outline, required-field errors and the confirmation that replaces the form once it is sent. Neither of Fluent Forms' public stylesheets loads (`inc/forms.php`): its default look is turned off with its `fluentform/load_default_public` filter, and its layout stylesheet is taken out, with the few rules of it the form uses carried in `style.css`. A new kind of field added to the form in wp-admin may need styling here.
 
-- **Errors:** every field with an error shows it the same way: a charcoal border, drawn 2px wide inside the field, and its message below in charcoal small text after a warning mark, so color alone carries no meaning. The Screen Brand Standards set no error color, so errors use charcoal until Marketing sets one.
+- **Errors:** every field with an error shows it the same way: a charcoal border, drawn 2px wide inside the field, and its message directly below the field in charcoal small text after a "!" mark, so color alone carries no meaning, as the Screen Brand Standards' form fields set. Each field's message is its own instruction, set on the field in the form's settings in wp-admin (a field's error message, with **Global** off); the Website Page Copy gives the wording.
 - **First error in sight:** when a send fails, `assets/js/form.js` brings the first field with an error into view below the sticky header before Fluent Forms scrolls to it, since Fluent Forms' own scroll leaves it under the header.
 - **Spam trap:** the honeypot field (`.ff-hpsf-container`) is hidden from people at every width.
 - **The form's card** keeps no empty photo space, unlike other cards without a photo.
@@ -128,28 +130,42 @@ The Contact page's form is a Fluent Forms form set to **Inherit Theme Style**, a
 
 | Pattern | Use |
 |---|---|
-| Opening | Home only, a full-screen opening: the header, the opening and its charcoal strip of three numbered links fill the first screen together at every size (in `svh`, which ignores phones' browser bars), so a visitor lands on the photo, the panel and the strip. The photo fills the opening behind the ivory panel with a centered crop, so any photo can lead; the panel sits centered on the left with its text on the content grid. On tablets and phones the panel runs the full width above the strip, the photo fills the space above it, and the strip's links are compact 44px rows. On a screen too short for the panel and the strip, the opening grows rather than cutting anything off. The heading sets in three or four balanced lines; words joined by a non-breaking space, such as "Greater&nbsp;Kalamazoo", stay on one line, and on the narrowest phones the heading steps just under the display size so they fit. |
-| Page intro | A page's label, main heading and one line, for every page but Home. |
+| Opening | Home only, a full-screen opening: the header, the opening and its charcoal strip of three numbered links fill the first screen together at every size (in `svh`, which ignores phones' browser bars), so a visitor lands on the photo, the panel and the strip. Each visit shows one photo from a set, as [Opening photos](#opening-photos) describes, filling the opening with a centered crop. On desktop the ivory panel sits centered on the left over the photo, starting at the header's edge in line with the logo, 44% of the photo's width with 30px inside, and at least tall enough to cover a fifth of the photo; its heading is 50px, stepping down only where the panel is too narrow. The panel starts with the heading. The strip runs the full width of the screen in three equal columns, each one link across its whole column, with its arrow 14px after the label. On tablets and phones the panel runs the full width above the strip, the photo fills the space above it, and the strip's links are compact 44px rows. On a screen too short for the panel and the strip, the opening grows rather than cutting anything off. The heading sets in three or four balanced lines; words joined by a non-breaking space, such as "Greater&nbsp;Kalamazoo", stay on one line, and on the narrowest phones the heading steps just under the display size so they fit. |
+| Page intro | A page's label, main heading and one line, for every page but Home. The heading and line sit in the photo-and-text split's two columns, lined up at the bottom, and stack where the split stacks; Contact lines its line up with "Call" instead. 40px separates the intro from the section after it (30px on Contact). |
 | Numbered section heading | A number and label, the section heading and a line beside it. |
 | Cards: one large beside two | Static cards, each photo and line editable. |
 | Cards: three-column grid | Static cards in three columns. |
-| Numbered cards on warm ivory | Three numbered cards on a warm ivory band. |
+| Numbered cards on warm ivory | Three numbered cards on a warm ivory band. On phones they become plain rows separated by dividers. |
 | Where we build on charcoal | The places we build beside a photo; its section is the opening strip's "Where we build" target. |
 | Photo panel on charcoal | A photo with a label, heading, line and link. |
 | Numbered stages on charcoal | Five numbered steps as text. |
-| Photo and text, Text and photo | A photo on one side and text on the other. |
+| Photo and text, Text and photo | A photo on one side and text on the other. Text shorter than the photo is centered beside it; when the text is taller, the photo starts at the top of the row. |
 | Our work, first three | Home's run of work: the first three custom homes in Order. |
 | Our Work gallery | Custom homes in Order: one large card beside two, then a grid. |
 | Remodels and commercial band | Remodels and commercial work in Order, on warm ivory, with an invitation. |
 | Available listings | Listings in Order with their type tags, followed by the "Nothing listed?" card. |
 | Homes in Belle Meade | Projects whose Setting names Belle Meade. |
-| Neighborhood map | The illustrative Belle Meade plan, `assets/images/belle-meade-map.svg`. The theme gives the image the plan's width and height, read from the SVG, so the page keeps its space while it loads. On phones the plan keeps its lot numbers readable and scrolls sideways in its frame, with a "Swipe sideways to see the whole plan" cue below it. |
+| Neighborhood map | The illustrative Belle Meade plan, `assets/images/belle-meade-map.svg`, in a section with the anchor `lot-map`, which the page's "View the lot map" link goes to. The theme gives the image the plan's width and height, read from the SVG, so the page keeps its space while it loads. On phones the plan keeps its lot numbers readable and scrolls sideways in its frame, with a "Swipe sideways to see the whole plan" cue below it. |
 | Project gallery, Listing gallery | One Gallery of the entry's photos, followed by its facts row from its details. The page shows the first photo as the wide lead, the facts row directly below it, then the rest of the photos, as [Entry photos](#entry-photos) describes. With no photos yet, the gallery is left out and the facts row follows the entry's name. |
 | Project story, Listing story | "The setting" and "The home", or what the property offers, each a level-2 heading in the Label style with its text below, beside a photo. For commercial work, "The home" becomes "The building". |
 | Client quotes on charcoal | Three short quotes. The opening quotation mark comes before a quote's first paragraph only. |
 | Text | A heading and paragraphs at reading width, such as for Privacy. |
-| Contact: form and details | The form's card beside the phone, email and office. The card holds the form's place until the contact form is added; the [Contact form](#contact-form) section describes the form's look. |
-| Closing invitation | A card with the Contact us button, the phone number and the email address. |
+| Contact: form and details | The form's card beside the phone, email and office, 30px below the page's introduction with nothing between them. In two columns, the introduction's line starts in line with the details column's "Call". The card holds the form's place until the contact form is added; the [Contact form](#contact-form) section describes the form's look. |
+| Closing invitation | A card inviting the reader to get in touch, ending with the Contact us button. The phone number and email address are in the footer. |
+
+### Opening photos
+
+Home's opening shows one photo from a set of three to five, chosen on each visit. The set is the Gallery block (class `fv-opening-photos`) in Home's opening, so photos are added, removed and reordered in the editor like any gallery; the photos and their alt text come from the media library. Pages are cached whole, so the choice is made in the visitor's browser (`inc/opening.php`): the page carries the set and an empty image, and a small script right after the image picks a photo and fills it in before the browser first paints it, so no other photo shows first, on cached pages too. Where the browser can remember it, the photo it showed last isn't picked again next time. Without the script, the set's first photo shows. A set of one photo shows that photo.
+
+### Content not yet available
+
+Text in square brackets, such as "[Quote]" or "[Credit, with agreement]", is a placeholder for the owners to fill in, as the Website Page Copy's conventions set. It stays in the editor and is left out of the page (`inc/placeholders.php`):
+
+- Within a line, the placeholder is taken out and the rest stays.
+- A line, heading, quote or entry field, such as a facts row's "Completed", that holds only placeholders is left out.
+- A section, card or other group whose content, besides its label and heading, is only placeholders is left out whole.
+
+Square brackets are kept for placeholders, so text meant to show never uses them.
 
 ### Entry photos
 
@@ -168,7 +184,7 @@ Patterns use addresses relative to the site's root, such as `/contact/`, so page
 
 - **Page** (`page.html`, also `index.html`): the header, the page's content and the footer, for pages built from the patterns.
 - **Project** (`single-fv_project.html`) and **Listing** (`single-fv_listing.html`): the entry's Location as its label and its name, then its content. A Project under construction also carries the "Under construction" tag above them.
-- **404**: a short note with links to Home, Our Work and Contact, and the closing invitation.
+- **404**: a short note with links to Home, Our Work and Contact, and Home's closing invitation, ending with the Contact us button.
 
 A new Project opens in the editor with the Project gallery, Project story and Closing invitation, and a new Listing with the Listing gallery, Listing story and Closing invitation.
 
