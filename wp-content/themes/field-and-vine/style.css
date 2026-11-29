@@ -7,7 +7,7 @@ Description: Block theme for field-vine.com. It carries the Screen Brand Standar
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Version: 0.7.0
+Version: 0.8.0
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: field-and-vine
@@ -33,6 +33,8 @@ Text Domain: field-and-vine
 	--fv-rule: var(--wp--custom--rule);
 	--fv-rule-dark: var(--wp--custom--rule-on-charcoal);
 	--fv-radius: var(--wp--custom--radius);
+	/* Card padding: 24px on phones, growing with screen width to 40px on wide screens. */
+	--fv-card-pad: var(--wp--custom--card-padding);
 	--fv-s1: var(--wp--preset--spacing--10);
 	--fv-s2: var(--wp--preset--spacing--20);
 	--fv-s3: var(--wp--preset--spacing--30);
@@ -511,7 +513,7 @@ label:has(+ input, + select, + textarea) {
 	flex-direction: column;
 	gap: 6px;
 	flex: 1;
-	padding: var(--fv-s3);
+	padding: var(--fv-card-pad);
 }
 
 .fv-card-body > * {
@@ -559,18 +561,17 @@ label:has(+ input, + select, + textarea) {
 	background: var(--fv-ivory);
 	border: 1px solid var(--fv-rule);
 	border-radius: var(--fv-radius);
-	padding: var(--fv-s4) var(--fv-s3);
+	padding: var(--fv-card-pad);
 }
 
 .fv-point > * {
 	margin-block: 0;
 }
 
+/* A card's number sits above its title, set apart by space alone, with no divider between them. */
 .fv-point > .fv-number {
 	margin-top: 0;
-	padding-bottom: var(--fv-s2);
 	margin-bottom: var(--fv-s2);
-	border-bottom: 1px solid var(--fv-rule);
 }
 
 .fv-point > .wp-block-heading {
@@ -685,13 +686,18 @@ label:has(+ input, + select, + textarea) {
 	}
 }
 
-/* Section heading: label and heading, with a line beside them. */
+/*
+ * Section header: the numbered label and the heading on the left and the
+ * short line, when there is one, on the right, lined up at the bottom, with a
+ * thin divider below the row. A long heading wraps within its column rather
+ * than pushing the line below it. On tablets and phones the line stacks
+ * below the heading.
+ */
 .fv-head {
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
 	gap: var(--fv-s2) var(--fv-s4);
-	justify-content: space-between;
-	align-items: flex-end;
+	align-items: end;
 	border-bottom: 1px solid var(--fv-divider);
 	padding-bottom: var(--fv-s2);
 	margin-block: 0 var(--fv-s3);
@@ -702,17 +708,27 @@ label:has(+ input, + select, + textarea) {
 	margin-block: 0;
 }
 
-/* With no label above the heading, the line beside it starts level with the heading rather than ending level with it. */
-.fv-head:not(:has(.fv-head-title > .is-style-fv-label)) {
-	align-items: flex-start;
+.fv-head > .fv-head-title {
+	grid-column: 1;
+}
+
+.fv-head > .fv-head-line {
+	grid-column: 2;
 }
 
 .fv-head-title > .is-style-fv-label {
 	margin-block-end: var(--fv-s2);
 }
 
-.fv-head-line {
-	max-width: 420px;
+@media (max-width: 860px) {
+	.fv-head {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.fv-head > .fv-head-line {
+		grid-column: 1;
+		max-width: 420px;
+	}
 }
 
 .fv-section > .is-style-fv-arrow {
@@ -1175,7 +1191,7 @@ label:has(+ input, + select, + textarea) {
 	text-align: center;
 	align-items: center;
 	gap: var(--fv-s2);
-	padding: var(--fv-s4);
+	padding: var(--fv-card-pad);
 }
 
 .fv-invitation-card > * {
@@ -1214,7 +1230,7 @@ label:has(+ input, + select, + textarea) {
 }
 
 .fv-form-card {
-	padding: var(--fv-s4);
+	padding: var(--fv-card-pad);
 }
 
 /* The form's card: the line under the form, such as its privacy note, sits one step below it. */
@@ -2070,11 +2086,6 @@ label:has(+ input, + select, + textarea) {
 		aspect-ratio: 4 / 3;
 	}
 
-	.fv-invitation-card,
-	.fv-form-card {
-		padding: var(--fv-s3);
-	}
-
 	/* Numbered cards on warm ivory, such as Home's How We Build band: closer together and tighter inside, with the section's space above its heading kept. */
 	.fv-section.has-warm-ivory-background-color {
 		padding-block-end: var(--fv-s4);
@@ -2088,12 +2099,7 @@ label:has(+ input, + select, + textarea) {
 		gap: var(--fv-s2);
 	}
 
-	.fv-section.has-warm-ivory-background-color .fv-point {
-		padding: var(--fv-s3);
-	}
-
 	.fv-point > .fv-number {
-		padding-bottom: var(--fv-s1);
 		margin-bottom: var(--fv-s1);
 		font-size: 28px;
 	}
@@ -2116,11 +2122,6 @@ label:has(+ input, + select, + textarea) {
 
 	.fv-section.has-warm-ivory-background-color .fv-point:has(> .fv-number):first-child {
 		padding-top: var(--fv-s1);
-	}
-
-	.fv-section.has-warm-ivory-background-color .fv-point > .fv-number {
-		padding-bottom: 0;
-		border-bottom: 0;
 	}
 
 	.fv-section.has-warm-ivory-background-color > .is-style-fv-arrow {
