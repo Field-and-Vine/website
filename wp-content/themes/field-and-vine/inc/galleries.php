@@ -283,6 +283,74 @@ function field_and_vine_photo_sizes( $share ) {
 }
 
 /**
+ * The phone size of a gallery photo: 560px wide, made for every photo
+ * alongside WordPress's own sizes. A photo after the lead takes about half
+ * the screen on a phone, about 167px on a 390px phone, which a 3x screen
+ * fills with about 500 pixels, so phones load this file in place of the
+ * 768px one. Desktops need more than 560 pixels for the same photo (600px at
+ * 1x), so they keep the files they loaded before. To go back to WordPress's
+ * sizes on phones, stop field_and_vine_render_entry_photo() adding it.
+ */
+const FIELD_AND_VINE_PHONE_PHOTO_SIZE  = 'fv-phone-gallery';
+const FIELD_AND_VINE_PHONE_PHOTO_WIDTH = 560;
+
+/**
+ * Registers the phone size. Its height follows each photo's own shape.
+ */
+function field_and_vine_register_phone_photo_size() {
+	add_image_size( FIELD_AND_VINE_PHONE_PHOTO_SIZE, FIELD_AND_VINE_PHONE_PHOTO_WIDTH, 0 );
+}
+add_action( 'after_setup_theme', 'field_and_vine_register_phone_photo_size' );
+
+/**
+ * Keeps the phone size out of every srcset WordPress builds, so only the
+ * gallery photos that field_and_vine_render_entry_photo() gives it load it,
+ * and lead photos, Home's opening, cards and photos beside text keep their
+ * files.
+ *
+ * @param array $sources       Candidates keyed by width.
+ * @param array $size_array    Requested width and height.
+ * @param string $image_src    The image's address.
+ * @param array $image_meta    Media item's metadata.
+ * @return array
+ */
+function field_and_vine_srcset_without_phone_size( $sources, $size_array, $image_src, $image_meta ) {
+	$phone = isset( $image_meta['sizes'][ FIELD_AND_VINE_PHONE_PHOTO_SIZE ] ) ? $image_meta['sizes'][ FIELD_AND_VINE_PHONE_PHOTO_SIZE ] : null;
+	if ( ! is_array( $sources ) || ! $phone || empty( $phone['width'] ) || empty( $phone['file'] ) ) {
+		return $sources;
+	}
+	$width = (int) $phone['width'];
+	if ( isset( $sources[ $width ]['url'] ) && wp_basename( $sources[ $width ]['url'] ) === $phone['file'] ) {
+		unset( $sources[ $width ] );
+	}
+	return $sources;
+}
+add_filter( 'wp_calculate_image_srcset', 'field_and_vine_srcset_without_phone_size', 10, 4 );
+
+/**
+ * A gallery photo's srcset with the phone size added: WordPress's own
+ * candidates for the photo, then its phone size. Empty when the photo has no
+ * phone size yet, so WordPress adds its usual srcset.
+ *
+ * @param int    $attachment_id Media item ID.
+ * @param string $size          The block's size, such as "large".
+ * @return string
+ */
+function field_and_vine_phone_photo_srcset( $attachment_id, $size ) {
+	$meta  = wp_get_attachment_metadata( $attachment_id );
+	$phone = is_array( $meta ) && isset( $meta['sizes'][ FIELD_AND_VINE_PHONE_PHOTO_SIZE ] ) ? $meta['sizes'][ FIELD_AND_VINE_PHONE_PHOTO_SIZE ] : null;
+	$file  = image_get_intermediate_size( $attachment_id, FIELD_AND_VINE_PHONE_PHOTO_SIZE );
+	if ( ! $phone || empty( $phone['width'] ) || ! $file || empty( $file['url'] ) ) {
+		return '';
+	}
+	$srcset = wp_get_attachment_image_srcset( $attachment_id, $size, $meta );
+	if ( ! $srcset ) {
+		return '';
+	}
+	return $srcset . ', ' . $file['url'] . ' ' . (int) $phone['width'] . 'w';
+}
+
+/**
  * Renders an entry photo's slot and any image's plan mark: the figure gets
  * "fv-photo" and its slot's class ("fv-slot-lead", "fv-slot-landscape",
  * "fv-slot-portrait" or "fv-slot-wide"), the image a sizes attribute for the
@@ -313,6 +381,20 @@ function field_and_vine_render_entry_photo( $content, $block ) {
 	if ( '' !== $slot && $tags->next_tag( 'img' ) ) {
 		$share = isset( $block['attrs']['fvShare'] ) ? (float) $block['attrs']['fvShare'] : 0.5;
 		$tags->set_attribute( 'sizes', field_and_vine_photo_sizes( $share ) );
+
+		/*
+		 * Photos after the lead also offer their phone size, where the photo
+		 * is at least that wide on a desktop (1200px of content), so desktops
+		 * keep their files. A portrait beside one landscape photo, 432px wide
+		 * there, keeps WordPress's sizes.
+		 */
+		if ( 'lead' !== $slot && 1200 * $share >= FIELD_AND_VINE_PHONE_PHOTO_WIDTH && ! empty( $block['attrs']['id'] ) && ! $tags->get_attribute( 'srcset' ) ) {
+			$size   = isset( $block['attrs']['sizeSlug'] ) && is_string( $block['attrs']['sizeSlug'] ) ? $block['attrs']['sizeSlug'] : 'full';
+			$srcset = field_and_vine_phone_photo_srcset( (int) $block['attrs']['id'], $size );
+			if ( '' !== $srcset ) {
+				$tags->set_attribute( 'srcset', $srcset );
+			}
+		}
 	}
 	return $tags->get_updated_html();
 }
