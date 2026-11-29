@@ -24,15 +24,24 @@ defined( 'ABSPATH' ) || exit;
 const FIELD_AND_VINE_ENTRIES_REWRITE_VERSION = '1';
 
 /**
- * The entries' fields, in the order their facts rows show them. A field with
- * choices stores the choice's key and shows its label; "in_facts" marks the
- * fields in the page's facts row.
+ * The entries' fields, in the order the details panel and the facts row show
+ * them. A field with choices stores the choice's key and shows its label;
+ * "in_facts" marks the fields in the page's facts row. Location is the town
+ * or township shown above the entry's name on its page and its cards; it is
+ * not in the facts row, which carries the fuller Setting.
  *
- * @return array<string, array<string, array{label: string, in_facts: bool, choices?: array<string, string>}>>
+ * @return array<string, array<string, array{label: string, in_facts: bool, help?: string, choices?: array<string, string>}>>
  */
 function field_and_vine_entry_fields() {
+	$location = array(
+		'label'    => __( 'Location', 'field-and-vine' ),
+		'in_facts' => false,
+		'help'     => __( 'The town or township shown above the name on the page and its cards, such as Texas Township.', 'field-and-vine' ),
+	);
+
 	return array(
 		'fv_project' => array(
+			'fv_location'  => $location,
 			'fv_setting'   => array(
 				'label'    => __( 'Setting', 'field-and-vine' ),
 				'in_facts' => true,
@@ -64,7 +73,8 @@ function field_and_vine_entry_fields() {
 			),
 		),
 		'fv_listing' => array(
-			'fv_setting' => array(
+			'fv_location' => $location,
+			'fv_setting'  => array(
 				'label'    => __( 'Setting', 'field-and-vine' ),
 				'in_facts' => true,
 			),
@@ -355,7 +365,7 @@ add_action( 'template_redirect', 'field_and_vine_redirect_listed_project' );
 /**
  * Lets the theme's blocks show an entry's field through the block binding
  * source "field-and-vine/entry", with the field's key as "key", such as
- * {"key":"fv_setting"}. Fields with choices show their labels. The key
+ * {"key":"fv_location"}. Fields with choices show their labels. The key
  * "fv_card_tag" gives the tag a gallery card shows, from
  * field_and_vine_entry_tag().
  */

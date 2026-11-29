@@ -7,7 +7,7 @@ Description: Block theme for field-vine.com. It carries the Screen Brand Standar
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Version: 0.2.0
+Version: 0.3.0
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: field-and-vine
@@ -147,6 +147,7 @@ a:hover {
 	justify-content: center;
 	min-height: 48px;
 	text-decoration: none;
+	white-space: nowrap;
 	cursor: pointer;
 }
 
@@ -241,6 +242,12 @@ label:has(+ input, + select, + textarea) {
 	margin-inline: 0 !important;
 }
 
+/* A tag set directly in a section, such as a Project page's "Under construction", starts at the content width's edge, like the text around it. */
+.is-layout-constrained > .fv-tag {
+	margin-left: max(0px, calc((100% - var(--wp--style--global--content-size)) / 2)) !important;
+	margin-right: auto !important;
+}
+
 .fv-number {
 	font-family: var(--fv-serif);
 	font-size: 34px;
@@ -283,9 +290,18 @@ label:has(+ input, + select, + textarea) {
 	top: 14px;
 }
 
+/*
+ * A card with no photo yet, such as a planned home before its rendering: no
+ * image space, its tag at the top and its text set at the foot of the card,
+ * level with the text of the photo cards beside it.
+ */
 .is-style-fv-card:not(:has(> .wp-block-image img, > .wp-block-post-featured-image img)) > .fv-tag {
 	position: static;
-	margin: var(--fv-s3) var(--fv-s3) 0;
+	margin: var(--fv-s3) var(--fv-s3) 0 !important;
+}
+
+.is-style-fv-card:not(:has(> .wp-block-image img, > .wp-block-post-featured-image img)) > .fv-card-body {
+	justify-content: flex-end;
 }
 
 .fv-card-body {
@@ -734,6 +750,15 @@ label:has(+ input, + select, + textarea) {
 	aspect-ratio: 2 / 1;
 }
 
+/* An entry with no photos yet: no empty gallery, and the facts row follows its name. */
+.fv-gallery.wp-block-gallery:not(:has(img)) {
+	display: none !important;
+}
+
+.fv-entry-photos:not(:has(.fv-gallery img)) > .fv-facts {
+	margin-block-start: 0;
+}
+
 .fv-facts {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -951,7 +976,18 @@ label:has(+ input, + select, + textarea) {
 
 /* ---------- Opening (Home) ---------- */
 
+/*
+ * The full-width photo, then the ivory panel set over its lower edge, with
+ * the panel's text on the content grid of the sections below. The panel sits
+ * in the page's flow, so the opening always holds it, and it covers only the
+ * photo's lower edge, so the photo's subject stays in view at every width.
+ * The crop favors the middle and lower part of the photo, where a home
+ * photographed from its approach usually sits.
+ */
 .fv-opening {
+	/* Where the content grid starts, and the panel's side padding: 40px, or less where the margin is narrower. */
+	--fv-grid-left: max(var(--wp--style--root--padding-left), calc((100% - var(--wp--style--global--content-size)) / 2));
+	--fv-panel-pad: min(var(--fv-s4), var(--fv-grid-left));
 	position: relative;
 	margin: 0;
 }
@@ -962,7 +998,7 @@ label:has(+ input, + select, + textarea) {
 
 .fv-opening-photo {
 	margin: 0;
-	height: clamp(460px, 62vh, 680px);
+	height: clamp(280px, min(50vw, 70vh), 720px);
 }
 
 .fv-opening-photo img {
@@ -970,17 +1006,38 @@ label:has(+ input, + select, + textarea) {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
+	object-position: 42% 85%;
 	border-radius: 0;
 }
 
 .fv-opening-panel {
-	position: absolute;
-	left: var(--wp--style--root--padding-left);
-	bottom: var(--fv-s5);
-	max-width: 520px;
+	position: relative;
+	z-index: 1;
+	box-sizing: border-box;
+	width: calc(min(640px, 100% - 2 * var(--fv-grid-left)) + 2 * var(--fv-panel-pad));
+	margin: calc(-1 * var(--fv-s5)) 0 0 calc(var(--fv-grid-left) - var(--fv-panel-pad)) !important;
 	background: var(--fv-ivory);
-	padding: var(--fv-s4);
-	border-radius: var(--fv-radius);
+	padding: var(--fv-s4) var(--fv-panel-pad);
+	border-radius: var(--fv-radius) var(--fv-radius) 0 0;
+}
+
+/* Where the side margin is under 64px, the panel starts at the screen's edge, with its text still on the grid. */
+@media (max-width: 1279px) {
+	.fv-opening {
+		--fv-panel-pad: var(--fv-grid-left);
+	}
+
+	.fv-opening-panel {
+		border-top-left-radius: 0;
+	}
+}
+
+/* On tablets and phones the panel runs the full width below the photo. */
+@media (max-width: 900px) {
+	.fv-opening-panel {
+		width: 100%;
+		border-radius: 0;
+	}
 }
 
 .fv-opening-panel > * {
@@ -992,8 +1049,16 @@ label:has(+ input, + select, + textarea) {
 	margin-bottom: var(--fv-s2);
 }
 
+/*
+ * The heading keeps its phrases whole: its text joins them with non-breaking
+ * spaces, such as "Greater Kalamazoo". On the narrowest phones the size
+ * steps down just enough for the longest phrase, about eight times the font
+ * size, to fit the line.
+ */
 .fv-opening-panel > .wp-block-heading {
+	font-size: min(var(--wp--preset--font-size--display), calc((100vw - 2 * var(--wp--style--root--padding-left)) / 8)) !important;
 	line-height: 1.08;
+	max-width: 10.5em;
 }
 
 .fv-strip-items {
@@ -1080,6 +1145,13 @@ label:has(+ input, + select, + textarea) {
 	z-index: 20;
 }
 
+/* On phones WordPress's admin bar scrolls away with the page, so the header sticks to the top. */
+@media (max-width: 600px) {
+	.admin-bar .fv-header-part {
+		top: 0;
+	}
+}
+
 .fv-header {
 	border-bottom: 1px solid var(--fv-rule);
 }
@@ -1114,8 +1186,15 @@ label:has(+ input, + select, + textarea) {
 	font-size: 15px;
 }
 
-.fv-header-tools > * {
+.fv-header-tools > *,
+.fv-header-bar > * {
 	margin: 0;
+	flex-shrink: 0;
+}
+
+.fv-header-phone a,
+.fv-menu .wp-block-navigation-item__content {
+	white-space: nowrap;
 }
 
 .fv-header-phone a {
@@ -1190,8 +1269,17 @@ label:has(+ input, + select, + textarea) {
 	padding: 4px 0;
 }
 
-/* The menu folds into its "Menu" button below 981px, where its five links no longer fit beside the phone number and Contact. */
-@media (max-width: 980px) {
+/* Contact is a button beside the menu, and a link only in the folded menu, which covers the header when open. */
+.fv-menu .wp-block-navigation__responsive-container:not(.is-menu-open) .fv-menu-contact {
+	display: none;
+}
+
+/*
+ * The menu folds into its "Menu" button below 1180px. The logo, the five
+ * links, the phone number and Contact need about 960px plus the side margins,
+ * so the full menu waits until they fit on one line with room to spare.
+ */
+@media (max-width: 1179px) {
 	.fv-menu .wp-block-navigation__responsive-container-open:not(.always-shown) {
 		display: flex;
 	}
@@ -1199,7 +1287,9 @@ label:has(+ input, + select, + textarea) {
 	.fv-menu .wp-block-navigation__responsive-container:not(.hidden-by-default):not(.is-menu-open) {
 		display: none;
 	}
+}
 
+@media (max-width: 980px) {
 	.fv-logo img {
 		width: 192px !important;
 	}
@@ -1346,6 +1436,19 @@ label:has(+ input, + select, + textarea) {
 
 /* ---------- Narrower screens ---------- */
 
+/* A grid of exactly four, such as About's values, sits four across where they fit and two by two below that, never three and one. */
+@media (min-width: 601px) {
+	.fv-grid-3:has(> :nth-child(4):last-child) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 1100px) {
+	.fv-grid-3:has(> :nth-child(4):last-child) {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
 @media (max-width: 900px) {
 	.fv-grid-3,
 	.fv-cards,
@@ -1406,27 +1509,41 @@ label:has(+ input, + select, + textarea) {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.fv-opening-photo {
-		height: 420px;
-	}
-
 	.fv-opening-panel {
-		position: relative;
-		left: auto;
-		bottom: auto;
-		margin: -80px var(--wp--style--root--padding-right) 0 var(--wp--style--root--padding-left) !important;
-		padding: var(--fv-s3);
+		margin-top: calc(-1 * var(--fv-s3)) !important;
+		padding-block: var(--fv-s3);
 	}
+}
 
+/* Up to tablets, the strip's three links are compact rows: number, link and arrow on one line. */
+@media (max-width: 860px) {
 	.fv-strip-items {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.fv-strip-item,
 	.fv-strip-item + .fv-strip-item {
-		padding: var(--fv-s2) 0;
+		grid-template-columns: 28px minmax(0, 1fr) auto;
+		align-items: center;
+		min-height: 48px;
+		padding: 6px 0;
 		border-right: 0;
 		border-bottom: 1px solid var(--fv-rule-dark);
+	}
+
+	.fv-strip-item > .fv-number {
+		grid-column: 1;
+	}
+
+	.fv-strip-item > .fv-strip-link {
+		grid-column: 2;
+		grid-row: 1;
+	}
+
+	.fv-strip-item::after {
+		grid-column: 3;
+		grid-row: 1;
+		align-self: center;
 	}
 
 	.fv-strip-item:last-child {
@@ -1444,6 +1561,20 @@ label:has(+ input, + select, + textarea) {
 	.fv-map img {
 		width: 760px;
 		max-width: none;
+	}
+
+	/* A cue under the map that stays in view as it scrolls, so it's clear there is more of the plan to the side. */
+	.fv-map::after {
+		content: "Swipe sideways to see the whole plan \2192";
+		position: sticky;
+		left: 0;
+		display: block;
+		width: fit-content;
+		margin-top: var(--fv-s1);
+		font-size: 14px;
+		font-weight: 500;
+		line-height: 1.4;
+		color: var(--fv-charcoal);
 	}
 }
 
@@ -1477,6 +1608,39 @@ label:has(+ input, + select, + textarea) {
 	.fv-invitation-card,
 	.fv-form-card {
 		padding: var(--fv-s3);
+	}
+
+	/* Numbered cards on warm ivory, such as Home's How We Build band: closer together and tighter inside, with the section's space above its heading kept. */
+	.fv-section.has-warm-ivory-background-color {
+		padding-block-end: var(--fv-s4);
+	}
+
+	.fv-section.has-warm-ivory-background-color > .fv-head {
+		margin-block-end: var(--fv-s2);
+	}
+
+	.fv-section.has-warm-ivory-background-color .fv-grid-3 {
+		gap: var(--fv-s2);
+	}
+
+	.fv-section.has-warm-ivory-background-color .fv-point {
+		padding: var(--fv-s3);
+	}
+
+	.fv-point > .fv-number {
+		padding-bottom: var(--fv-s1);
+		margin-bottom: var(--fv-s1);
+		font-size: 28px;
+	}
+
+	.fv-section.has-warm-ivory-background-color > .is-style-fv-arrow {
+		margin-block-start: var(--fv-s2);
+	}
+
+	/* The footer's six page links in two columns. */
+	.fv-footer-links {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: var(--fv-s3);
 	}
 }
 

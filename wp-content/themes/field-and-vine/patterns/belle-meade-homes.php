@@ -42,7 +42,7 @@ defined( 'ABSPATH' ) || exit;
 
 <!-- wp:group {"className":"fv-card-body","layout":{"type":"default"}} -->
 <div class="wp-block-group fv-card-body">
-<!-- wp:paragraph {"className":"is-style-fv-label","metadata":{"bindings":{"content":{"source":"field-and-vine/entry","args":{"key":"fv_setting"}}}}} -->
+<!-- wp:paragraph {"className":"is-style-fv-label","metadata":{"bindings":{"content":{"source":"field-and-vine/entry","args":{"key":"fv_location"}}}}} -->
 <p class="is-style-fv-label"></p>
 <!-- /wp:paragraph -->
 

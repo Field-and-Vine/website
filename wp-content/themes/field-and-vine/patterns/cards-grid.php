@@ -39,7 +39,7 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:group {"className":"fv-card-body","layout":{"type":"default"}} -->
 <div class="wp-block-group fv-card-body">
 <!-- wp:paragraph {"className":"is-style-fv-label"} -->
-<p class="is-style-fv-label">[Setting]</p>
+<p class="is-style-fv-label">[Location]</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading {"level":3,"fontSize":"card-title"} -->
@@ -63,7 +63,7 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:group {"className":"fv-card-body","layout":{"type":"default"}} -->
 <div class="wp-block-group fv-card-body">
 <!-- wp:paragraph {"className":"is-style-fv-label"} -->
-<p class="is-style-fv-label">[Setting]</p>
+<p class="is-style-fv-label">[Location]</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading {"level":3,"fontSize":"card-title"} -->
@@ -87,7 +87,7 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:group {"className":"fv-card-body","layout":{"type":"default"}} -->
 <div class="wp-block-group fv-card-body">
 <!-- wp:paragraph {"className":"is-style-fv-label"} -->
-<p class="is-style-fv-label">[Setting]</p>
+<p class="is-style-fv-label">[Location]</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading {"level":3,"fontSize":"card-title"} -->

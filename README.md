@@ -22,7 +22,10 @@ Two entry types, edited in the block editor and through the REST API by anyone w
 | Post type | `fv_project` | `fv_listing` |
 | `fv_type` | `new-home`, `remodel` or `commercial` | `home`, `lot` or `planned-home` |
 | `fv_status` | `finished` or `under-construction` | `available`, `under-construction` or `not-yet-started` |
+| Location | `fv_location` | `fv_location` |
 | Facts | `fv_setting`, `fv_completed`, `fv_style` | `fv_setting`, `fv_size` |
+
+**Location** is the town or township shown above the entry's name, on its page and on its cards, such as "Texas Township". It is not in the facts row, which carries the fuller **Setting**, such as "Belle Meade, Texas Township". An entry with no Location shows no label above its name.
 
 Both are flat, with no archive page, since Our Work and Available are pages, so the editor shows no Parent setting for them. The fields are post meta, in each entry's `meta` in the REST API and in the editor's "Project details" or "Listing details" panel; an empty choice field is unset. The panel's **Order** field writes the entry's `menu_order`, its place in its gallery: lower numbers come first, and entries with the same Order fall back to their titles. The title is the public name, the excerpt is the card's line (only the excerpt as written, never text taken from the page) and the featured image is the card's photo.
 
@@ -31,7 +34,7 @@ Both are flat, with no archive page, since Our Work and Available are pages, so 
 The theme's gallery patterns are Query Loops of Projects or Listings. The plugin orders every such Query Loop by Order, then title, and narrows it by keys the pattern sets in the block's `query` attribute:
 
 - `fvType`: one type or a list, such as `["remodel","commercial"]`. A Project with no type counts as a new home.
-- `fvSetting`: entries whose Setting contains this text, such as `"Belle Meade"`.
+- `fvSetting`: entries whose Setting contains this text, such as `"Belle Meade"`. It filters on Setting, not Location.
 
 The editor's preview of a gallery shows the post type's entries without these filters; the site applies them. A card's tag comes from the binding key `fv_card_tag`: "Under construction" for a Project being built and a Listing's type (Home, Lot or Planned home). A finished Project carries no tag.
 
@@ -55,7 +58,7 @@ The theme reads them with `field_and_vine_site_detail( $key )`, or in block mark
 - `field_and_vine_entry_facts( $post )`: an entry's facts row, each field that has a value, in order, with its label.
 - `field_and_vine_entry_field( $key, $post )`: one field as the site shows it; choices show their labels.
 - `field_and_vine_project_listing( $post )`: the published Listing a Project's home is for sale under, if any.
-- The block binding source `field-and-vine/entry`, with `{"key": "fv_setting"}` and the like, shows that field of the block's post; `{"key": "fv_card_tag"}` shows the card's tag.
+- The block binding source `field-and-vine/entry`, with `{"key": "fv_location"}` and the like, shows that field of the block's post; `{"key": "fv_card_tag"}` shows the card's tag.
 - `field_and_vine_entry_tag( $post )`: the tag a gallery card shows.
 
 ### Search, Analytics and structured data
@@ -80,7 +83,7 @@ The fonts are served from `assets/fonts/`, so no page loads a font from Google o
 
 ### Header and footer
 
-- **Header:** the Secondary logo linking to Home, the menu (Our Work, How We Build, Available, Belle Meade, About), the phone number and the Contact button. The current page's menu link is underlined and marked for screen readers; a Project counts as Our Work and a Listing as Available. Below 981px the menu folds into its "Menu" button, and on phones the phone number and Contact sit on a second row.
+- **Header:** the Secondary logo linking to Home, the menu (Our Work, How We Build, Available, Belle Meade, About), the phone number and the Contact button. The current page's menu link is underlined and marked for screen readers; a Project counts as Our Work and a Listing as Available. The header never wraps and no label in it breaks: below 1180px, before the full menu runs short of room, the menu folds into its "Menu" button, and on phones the phone number and Contact sit on a second row. The folded menu, which covers the header when open, ends with Contact. The header sticks to the top of the screen, below WordPress's admin bar when signed in; on phones the admin bar scrolls away and the header sticks to the very top.
 - **Footer:** the charcoal footer in four parts: the logo, description and license line; the office, "Visits by appointment", directions, phone and email; links to each menu page; and the copyright with the current year, the map coordinates linking to directions, the social links and Privacy. Social links show only when some are set.
 
 ### Contact details in the design
@@ -91,11 +94,16 @@ The header, footer, closing invitation and contact pattern show the company's co
 
 `style.css` holds the components and states: filled and outline buttons, form fields with their labels above, cards (the block style **Card** on a Group), labels (**Label** on a Paragraph), arrow links (**Arrow link** on a Paragraph), tags, hover underlines and colors, the current-page underline and the keyboard focus outline, each in its light and charcoal form.
 
+- **Buttons** keep their label on one line.
+- **Tags** sit on a card's photo. A tag set directly in a section, such as a Project page's "Under construction", starts at the content width's edge.
+- **A card with no photo yet**, such as a planned home before its rendering, has no image space: its tag sits at the top and its text at the foot, level with the text of the photo cards beside it. Adding a featured image turns it into a photo card.
+- **A grid of exactly four** sits four across from 1100px and two by two below that, down to one column on phones, never three and one.
+
 ### Patterns
 
 | Pattern | Use |
 |---|---|
-| Opening | Home only: a full-width photo with an ivory panel, then a charcoal strip of three numbered links. |
+| Opening | Home only: a full-width photo with an ivory panel over its lower edge, its text on the content grid, then a charcoal strip of three numbered links, compact rows up to tablets. The photo is cropped toward its middle and lower part, so a home photographed from its approach stays above the panel. The heading sets in three or four balanced lines; words joined by a non-breaking space, such as "Greater&nbsp;Kalamazoo", stay on one line, and on the narrowest phones the heading steps just under the display size so they fit. |
 | Page intro | A page's label, main heading and one line, for every page but Home. |
 | Numbered section heading | A number and label, the section heading and a line beside it. |
 | Cards: one large beside two | Static cards, each photo and line editable. |
@@ -110,8 +118,8 @@ The header, footer, closing invitation and contact pattern show the company's co
 | Remodels and commercial band | Remodels and commercial work in Order, on warm ivory, with an invitation. |
 | Available listings | Listings in Order with their type tags, followed by the "Nothing listed?" card. |
 | Homes in Belle Meade | Projects whose Setting names Belle Meade. |
-| Neighborhood map | The illustrative Belle Meade plan, `assets/images/belle-meade-map.svg`. |
-| Project gallery, Listing gallery | Photos, the first one wide, then the entry's facts row from its details. |
+| Neighborhood map | The illustrative Belle Meade plan, `assets/images/belle-meade-map.svg`. On phones the plan keeps its lot numbers readable and scrolls sideways in its frame, with a "Swipe sideways to see the whole plan" cue below it. |
+| Project gallery, Listing gallery | Photos, the first one wide, then the entry's facts row from its details. With no photos yet, the gallery is left out and the facts row follows the entry's name. |
 | Project story, Listing story | The setting and the home, or what the property offers, beside a photo. |
 | Client quotes on charcoal | Three short quotes. |
 | Text | A heading and paragraphs at reading width, such as for Privacy. |
@@ -125,7 +133,7 @@ Patterns use addresses relative to the site's root, such as `/contact/`, so page
 ### Templates
 
 - **Page** (`page.html`, also `index.html`): the header, the page's content and the footer, for pages built from the patterns.
-- **Project** (`single-fv_project.html`) and **Listing** (`single-fv_listing.html`): the entry's Setting as its label and its name, then its content.
+- **Project** (`single-fv_project.html`) and **Listing** (`single-fv_listing.html`): the entry's Location as its label and its name, then its content. A Project under construction also carries the "Under construction" tag above them.
 - **404**: a short note with links to Home, Our Work and Contact, and the closing invitation.
 
 A new Project opens in the editor with the Project gallery, Project story and Closing invitation, and a new Listing with the Listing gallery, Listing story and Closing invitation.
