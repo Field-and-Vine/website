@@ -1,13 +1,15 @@
 <?php
 /**
- * Project and Listing galleries: the lead photo, then the facts row, then
- * the rest of the photos in rows set by each photo's own shape; plans shown
- * whole; and the larger view a gallery photo opens.
+ * Project and Listing pages: the lead photo, then the facts row, then the
+ * gallery's rows by each photo's own shape, with the story set beside a
+ * gallery photo after the first row; plans shown whole; and the larger view
+ * a gallery photo opens.
  *
  * An entry's photos are one Gallery block in its "fv-entry-photos" section,
  * followed by its facts row, so editors add and order photos in one place.
- * The layout is worked out as the page is shown, so a new photo takes its
- * place without anyone marking it.
+ * Its story ("fv-story") is a section of its own after the photos. The
+ * layout is worked out as the page is shown, so a new photo takes its place
+ * without anyone marking it.
  *
  * @package Field_And_Vine
  */
@@ -42,72 +44,119 @@ function field_and_vine_photo_shape( $attachment_id ) {
 }
 
 /**
- * Sets the photos after the lead into rows of two by shape, keeping their
- * order as far as pairing allows: two landscape photos side by side, or two
- * portrait photos side by side in portrait slots. A row is placed when its
- * second photo comes up. What is left at the end:
+ * Sets the photos after the lead into the gallery's rows, as the Website
+ * Design Standards' Project gallery pattern sets them:
  *
- * - one landscape and one portrait: side by side at the same height ("mixed");
- * - one portrait only: beside the last two landscape photos, stacked ("trio");
- *   with no landscape pair to join, it stands alone in a portrait slot;
- * - one landscape only: across the full width ("wide").
+ * - Each photo pairs with the next photo of the same shape: two landscape
+ *   photos side by side ("landscapes") or two portrait photos side by side
+ *   ("portraits"). Rows come in the order of their first photo, so the
+ *   gallery otherwise keeps the editor's order.
+ * - After every two rows of pairs, the next landscape photo runs the full
+ *   width ("wide"). A full-width photo follows a landscape pair: when the
+ *   second of the two is a portrait pair, the next landscape pair comes
+ *   first.
+ * - A landscape photo left without a partner runs the full width. A
+ *   portrait left without one, which the standards avoid by keeping an
+ *   even number of portrait photos, stands alone in a portrait slot
+ *   ("single").
+ * - With a story, the story follows the first row, beside the next
+ *   landscape photo ("story"). Its row isn't a row of pairs, so the count
+ *   toward the next full-width photo goes on past it. With no landscape
+ *   photo left for it, or no row before it, the story stands on its own.
  *
  * Each row lists its photos as array( index, slot ), the slot being
- * "landscape", "portrait" or "wide".
+ * "landscape", "portrait", "wide" or "story". A story row with no photo
+ * has no items.
  *
- * @param string[] $shapes Each photo's shape, in the editor's order.
+ * @param string[] $shapes     Each photo's shape, in the editor's order.
+ * @param bool     $with_story Whether the page has a story to place.
  * @return array[] Rows, each array( 'type' => string, 'items' => array[] ).
  */
-function field_and_vine_gallery_rows( $shapes ) {
-	$rows = array();
-	$wait = array(
-		'landscape' => null,
-		'portrait'  => null,
+function field_and_vine_gallery_rows( $shapes, $with_story = false ) {
+	$shapes = array_values(
+		array_map(
+			function ( $shape ) {
+				return 'portrait' === $shape ? 'portrait' : 'landscape';
+			},
+			(array) $shapes
+		)
 	);
+	$count  = count( $shapes );
+	$used   = array_fill( 0, $count, false );
+	$rows   = array();
+	$pairs  = 0;
+	$last   = '';
+	$story  = $with_story ? 'waiting' : 'done';
 
-	foreach ( array_values( $shapes ) as $index => $shape ) {
-		$shape = 'portrait' === $shape ? 'portrait' : 'landscape';
-		if ( null === $wait[ $shape ] ) {
-			$wait[ $shape ] = $index;
-			continue;
-		}
-		$rows[]         = array(
-			'type'  => $shape . 's',
-			'items' => array( array( $wait[ $shape ], $shape ), array( $index, $shape ) ),
-		);
-		$wait[ $shape ] = null;
-	}
-
-	$landscape = $wait['landscape'];
-	$portrait  = $wait['portrait'];
-
-	if ( null !== $portrait && null !== $landscape ) {
-		$rows[] = array(
-			'type'  => 'mixed',
-			'items' => array( array( $portrait, 'portrait' ), array( $landscape, 'landscape' ) ),
-		);
-	} elseif ( null !== $portrait ) {
-		$pair = null;
-		for ( $i = count( $rows ) - 1; $i >= 0; $i-- ) {
-			if ( 'landscapes' === $rows[ $i ]['type'] ) {
-				$pair = $rows[ $i ]['items'];
-				array_splice( $rows, $i, 1 );
-				break;
+	// The first photo not yet placed, from $from on, of a shape or of either.
+	$next = function ( $shape, $from ) use ( &$used, $shapes, $count ) {
+		for ( $i = $from; $i < $count; $i++ ) {
+			if ( ! $used[ $i ] && ( null === $shape || $shapes[ $i ] === $shape ) ) {
+				return $i;
 			}
 		}
-		$rows[] = $pair
-			? array(
-				'type'  => 'trio',
-				'items' => array_merge( array( array( $portrait, 'portrait' ) ), $pair ),
-			)
-			: array(
-				'type'  => 'single',
-				'items' => array( array( $portrait, 'portrait' ) ),
+		return null;
+	};
+
+	$first = $next( null, 0 );
+	while ( null !== $first ) {
+		if ( 'ready' === $story ) {
+			$story = 'done';
+			$photo = $next( 'landscape', 0 );
+			$items = array();
+			if ( null !== $photo ) {
+				$used[ $photo ] = true;
+				$items[]        = array( $photo, 'story' );
+			}
+			$rows[] = array(
+				'type'  => 'story',
+				'items' => $items,
 			);
-	} elseif ( null !== $landscape ) {
+		} elseif ( $pairs >= 2 && 'landscape' === $last && null !== $next( 'landscape', 0 ) ) {
+			$photo          = $next( 'landscape', 0 );
+			$used[ $photo ] = true;
+			$rows[]         = array(
+				'type'  => 'wide',
+				'items' => array( array( $photo, 'wide' ) ),
+			);
+			$pairs          = 0;
+			$last           = '';
+		} else {
+			$shape          = $shapes[ $first ];
+			$used[ $first ] = true;
+			$partner        = $next( $shape, $first + 1 );
+			if ( null !== $partner ) {
+				$used[ $partner ] = true;
+				$rows[]           = array(
+					'type'  => $shape . 's',
+					'items' => array( array( $first, $shape ), array( $partner, $shape ) ),
+				);
+				++$pairs;
+				$last = $shape;
+			} elseif ( 'landscape' === $shape ) {
+				$rows[] = array(
+					'type'  => 'wide',
+					'items' => array( array( $first, 'wide' ) ),
+				);
+				$pairs  = 0;
+				$last   = '';
+			} else {
+				$rows[] = array(
+					'type'  => 'single',
+					'items' => array( array( $first, 'portrait' ) ),
+				);
+			}
+			if ( 'waiting' === $story ) {
+				$story = 'ready';
+			}
+		}
+		$first = $next( null, 0 );
+	}
+
+	if ( 'done' !== $story ) {
 		$rows[] = array(
-			'type'  => 'wide',
-			'items' => array( array( $landscape, 'wide' ) ),
+			'type'  => 'story',
+			'items' => array(),
 		);
 	}
 
@@ -115,35 +164,186 @@ function field_and_vine_gallery_rows( $shapes ) {
 }
 
 /**
- * The share of the content width a photo takes in each row and slot, for its
- * sizes attribute. A mixed row's columns are 9:16 and a trio's 9:8, so each
- * photo keeps its slot's shape at the row's height.
+ * The share of the content width a photo takes in each slot, for its sizes
+ * attribute.
  *
- * @param string $row  Row type.
  * @param string $slot Slot.
  * @return float
  */
-function field_and_vine_photo_share( $row, $slot ) {
-	if ( 'wide' === $slot ) {
+function field_and_vine_photo_share( $slot ) {
+	if ( 'wide' === $slot || 'lead' === $slot ) {
 		return 1.0;
 	}
-	if ( 'mixed' === $row ) {
-		return 'portrait' === $slot ? 0.36 : 0.64;
-	}
-	if ( 'trio' === $row ) {
-		return 'portrait' === $slot ? 0.53 : 0.47;
+	if ( 'story' === $slot ) {
+		return 0.56;
 	}
 	return 0.5;
 }
 
 /**
+ * Moves an entry's story into its photos section before the page is built,
+ * so the photos' layout can set it beside a gallery photo after the first
+ * row. The story is the "fv-story" group of a section after the photos
+ * section; that section is left out once its story has moved, unless it
+ * holds something else. Pages without both are left as they are.
+ *
+ * Runs on the_content before do_blocks(), on Projects and Listings only.
+ *
+ * @param string $content Post content.
+ * @return string
+ */
+function field_and_vine_join_entry_story( $content ) {
+	if ( ! in_array( get_post_type(), array( 'fv_project', 'fv_listing' ), true ) || false === strpos( $content, 'fv-entry-photos' ) || false === strpos( $content, 'fv-story' ) ) {
+		return $content;
+	}
+
+	$blocks    = parse_blocks( $content );
+	$photos_at = null;
+	$story_at  = null;
+	$story_in  = null;
+	foreach ( $blocks as $i => $block ) {
+		if ( 'core/group' !== $block['blockName'] ) {
+			continue;
+		}
+		if ( null === $photos_at ) {
+			if ( field_and_vine_block_has_class( $block, 'fv-entry-photos' ) ) {
+				$photos_at = $i;
+			}
+			continue;
+		}
+		foreach ( $block['innerBlocks'] as $j => $inner ) {
+			if ( 'core/group' === $inner['blockName'] && field_and_vine_block_has_class( $inner, 'fv-story' ) ) {
+				$story_at = $i;
+				$story_in = $j;
+				break 2;
+			}
+		}
+	}
+	if ( null === $story_at ) {
+		return $content;
+	}
+
+	// Take the story out of its section, and the section out of the page if nothing else is left in it.
+	$section = $blocks[ $story_at ];
+	$story   = $section['innerBlocks'][ $story_in ];
+	array_splice( $section['innerBlocks'], $story_in, 1 );
+	$null_seen = -1;
+	foreach ( $section['innerContent'] as $k => $chunk ) {
+		if ( null === $chunk && ++$null_seen === $story_in ) {
+			array_splice( $section['innerContent'], $k, 1 );
+			break;
+		}
+	}
+	if ( $section['innerBlocks'] ) {
+		$blocks[ $story_at ] = $section;
+	} else {
+		array_splice( $blocks, $story_at, 1 );
+	}
+
+	// Add it to the end of the photos section.
+	$photos                  = $blocks[ $photos_at ];
+	$photos['innerBlocks'][] = $story;
+	$close                   = count( $photos['innerContent'] ) > 1 && is_string( end( $photos['innerContent'] ) ) ? array_pop( $photos['innerContent'] ) : '';
+	$photos['innerContent'][] = "\n\n";
+	$photos['innerContent'][] = null;
+	$photos['innerContent'][] = $close;
+	$blocks[ $photos_at ]     = $photos;
+
+	return serialize_blocks( $blocks );
+}
+add_filter( 'the_content', 'field_and_vine_join_entry_story', 8 );
+
+/**
+ * A gallery block holding some of the entry's rows: a copy of the page's
+ * Gallery, with each row a wrapper around its photos. Each photo carries
+ * its slot in the "fvSlot" attribute and its width share in "fvShare",
+ * which field_and_vine_render_entry_photo() turns into classes and a sizes
+ * attribute.
+ *
+ * @param array   $gallery Parsed Gallery block.
+ * @param array[] $photos  The photos after the lead.
+ * @param array[] $rows    Rows from field_and_vine_gallery_rows().
+ * @return array
+ */
+function field_and_vine_gallery_part( $gallery, $photos, $rows ) {
+	$chunks = $gallery['innerContent'];
+	$open   = is_string( reset( $chunks ) ) ? reset( $chunks ) : '';
+	$close  = count( $chunks ) > 1 && is_string( end( $chunks ) ) ? end( $chunks ) : '';
+
+	$inner   = array();
+	$content = array( $open );
+	foreach ( $rows as $row ) {
+		$content[] = '<div class="fv-gallery-row fv-gallery-row-' . $row['type'] . '">';
+		foreach ( $row['items'] as $item ) {
+			list( $index, $slot )      = $item;
+			$photo                     = $photos[ $index ];
+			$photo['attrs']['fvSlot']  = $slot;
+			$photo['attrs']['fvShare'] = field_and_vine_photo_share( $slot );
+			$inner[]                   = $photo;
+			$content[]                 = null;
+		}
+		$content[] = '</div>';
+	}
+	$content[] = $close;
+
+	$gallery['innerBlocks']  = $inner;
+	$gallery['innerContent'] = $content;
+	return $gallery;
+}
+
+/**
+ * The story's row: a photo-and-text split with the gallery photo on the
+ * left and the story's text on the right, or the text on its own when no
+ * photo is left for it. An image placed in the story itself isn't shown,
+ * since the story's photo comes from the gallery.
+ *
+ * @param array      $story Parsed "fv-story" group.
+ * @param array|null $photo Parsed image block, or null.
+ * @return array
+ */
+function field_and_vine_story_row( $story, $photo ) {
+	$inner = array();
+	if ( $photo ) {
+		$photo['attrs']['fvSlot']  = 'story';
+		$photo['attrs']['fvShare'] = field_and_vine_photo_share( 'story' );
+		$inner[]                   = $photo;
+	}
+	foreach ( $story['innerBlocks'] as $block ) {
+		if ( 'core/image' !== $block['blockName'] ) {
+			$inner[] = $block;
+		}
+	}
+
+	$class   = 'wp-block-group fv-story ' . ( $photo ? 'fv-split fv-story-split' : 'fv-story-alone' );
+	$content = array( '<div class="' . esc_attr( $class ) . '">' );
+	foreach ( $inner as $i => $block ) {
+		if ( $i > 0 ) {
+			$content[] = "\n\n";
+		}
+		$content[] = null;
+	}
+	$content[] = '</div>';
+
+	return array(
+		'blockName'    => 'core/group',
+		'attrs'        => array(
+			'className' => trim( str_replace( 'wp-block-group', '', $class ) ),
+			'layout'    => array( 'type' => 'default' ),
+		),
+		'innerBlocks'  => $inner,
+		'innerHTML'    => '<div class="' . esc_attr( $class ) . '"></div>',
+		'innerContent' => $content,
+	);
+}
+
+/**
  * Lays out an entry's photos section as the page is shown: the gallery's
- * first photo becomes the lead, followed by the facts row and then the rest
- * of the photos in rows (field_and_vine_gallery_rows()). Each photo carries
- * its slot in the "fvSlot" attribute and its width share in "fvShare", which
- * field_and_vine_render_entry_photo() turns into classes and a sizes
- * attribute. The section is a top-level block of the entry's content, so
- * the inner blocks set here are the ones WordPress renders.
+ * first photo becomes the lead, followed by the facts row, the gallery's
+ * first row, the story beside the next landscape photo, and the rest of the
+ * gallery (field_and_vine_gallery_rows()). The gallery is shown as two
+ * Gallery blocks, before and after the story. The section is a top-level
+ * block of the entry's content, so the inner blocks set here are the ones
+ * WordPress renders.
  *
  * @param array $parsed_block Parsed block.
  * @return array
@@ -155,15 +355,24 @@ function field_and_vine_layout_entry_photos( $parsed_block ) {
 
 	$gallery_at = null;
 	$facts_at   = null;
+	$story_at   = null;
 	foreach ( $parsed_block['innerBlocks'] as $i => $inner ) {
 		if ( null === $gallery_at && 'core/gallery' === $inner['blockName'] && field_and_vine_block_has_class( $inner, 'fv-gallery' ) ) {
 			$gallery_at = $i;
 		} elseif ( null === $facts_at && 'core/group' === $inner['blockName'] && field_and_vine_block_has_class( $inner, 'fv-facts' ) ) {
 			$facts_at = $i;
+		} elseif ( null === $story_at && 'core/group' === $inner['blockName'] && field_and_vine_block_has_class( $inner, 'fv-story' ) ) {
+			$story_at = $i;
 		}
 	}
 	if ( null === $gallery_at ) {
 		return $parsed_block;
+	}
+
+	// A story that holds only placeholders is left out, so it takes no photo.
+	$story = null === $story_at ? null : $parsed_block['innerBlocks'][ $story_at ];
+	if ( $story && function_exists( 'field_and_vine_block_status' ) && 'content' !== field_and_vine_block_status( $story ) ) {
+		$story = null;
 	}
 
 	$gallery = $parsed_block['innerBlocks'][ $gallery_at ];
@@ -175,27 +384,19 @@ function field_and_vine_layout_entry_photos( $parsed_block ) {
 			}
 		)
 	);
-	if ( ! $photos ) {
-		return $parsed_block;
+
+	$lead = null;
+	if ( $photos ) {
+		$lead                     = array_shift( $photos );
+		$lead['attrs']['fvSlot']  = 'lead';
+		$lead['attrs']['fvShare'] = field_and_vine_photo_share( 'lead' );
 	}
 
-	$lead                    = array_shift( $photos );
-	$lead['attrs']['fvSlot'] = 'lead';
-	$lead['attrs']['fvShare'] = 1.0;
-
-	// The rest of the photos, row by row, each row a wrapper around its photos.
-	$chunks = $gallery['innerContent'];
-	$open   = is_string( reset( $chunks ) ) ? reset( $chunks ) : '';
-	$close  = count( $chunks ) > 1 && is_string( end( $chunks ) ) ? end( $chunks ) : '';
-
 	$ids = array();
-	foreach ( $photos as $photo ) {
+	foreach ( array_merge( $lead ? array( $lead ) : array(), $photos ) as $photo ) {
 		if ( ! empty( $photo['attrs']['id'] ) ) {
 			$ids[] = (int) $photo['attrs']['id'];
 		}
-	}
-	if ( ! empty( $lead['attrs']['id'] ) ) {
-		$ids[] = (int) $lead['attrs']['id'];
 	}
 	update_meta_cache( 'post', $ids );
 
@@ -204,41 +405,45 @@ function field_and_vine_layout_entry_photos( $parsed_block ) {
 		$shapes[] = field_and_vine_photo_shape( isset( $photo['attrs']['id'] ) ? (int) $photo['attrs']['id'] : 0 );
 	}
 
-	$rest    = array();
-	$content = array( $open );
-	foreach ( field_and_vine_gallery_rows( $shapes ) as $row ) {
-		$content[] = '<div class="fv-gallery-row fv-gallery-row-' . $row['type'] . '">';
-		foreach ( $row['items'] as $item ) {
-			list( $index, $slot ) = $item;
-			$photo                     = $photos[ $index ];
-			$photo['attrs']['fvSlot']  = $slot;
-			$photo['attrs']['fvShare'] = field_and_vine_photo_share( $row['type'], $slot );
-			$rest[]                    = $photo;
-			$content[]                 = null;
+	// The rows before the story, the story's row, and the rows after it.
+	$before    = array();
+	$after     = array();
+	$story_row = null;
+	foreach ( field_and_vine_gallery_rows( $shapes, null !== $story ) as $row ) {
+		if ( 'story' === $row['type'] ) {
+			$story_row = $row;
+		} elseif ( null === $story_row ) {
+			$before[] = $row;
+		} else {
+			$after[] = $row;
 		}
-		$content[] = '</div>';
 	}
-	$content[] = $close;
 
-	$gallery['innerBlocks']  = $rest;
-	$gallery['innerContent'] = $content;
-
-	// The section: the lead photo, the facts row, then the rest of the photos.
+	// The section: the lead photo, the facts row, the first rows, the story and the rest of the photos.
 	$blocks = array();
 	foreach ( $parsed_block['innerBlocks'] as $i => $inner ) {
-		if ( $i === $facts_at ) {
+		if ( $i === $facts_at || $i === $story_at ) {
 			continue;
 		}
 		if ( $i !== $gallery_at ) {
 			$blocks[] = $inner;
 			continue;
 		}
-		$blocks[] = $lead;
+		if ( $lead ) {
+			$blocks[] = $lead;
+		}
 		if ( null !== $facts_at ) {
 			$blocks[] = $parsed_block['innerBlocks'][ $facts_at ];
 		}
-		if ( $rest ) {
-			$blocks[] = $gallery;
+		if ( $before ) {
+			$blocks[] = field_and_vine_gallery_part( $gallery, $photos, $before );
+		}
+		if ( $story_row ) {
+			$photo    = $story_row['items'] ? $photos[ $story_row['items'][0][0] ] : null;
+			$blocks[] = field_and_vine_story_row( $story, $photo );
+		}
+		if ( $after ) {
+			$blocks[] = field_and_vine_gallery_part( $gallery, $photos, $after );
 		}
 	}
 
@@ -280,6 +485,18 @@ function field_and_vine_photo_sizes( $share ) {
 		(int) round( 1200 * $share ),
 		$factor
 	);
+}
+
+/**
+ * A sizes attribute for the photo of a photo-and-text split, such as the
+ * one beside a Project's story: 7 of the split's 12 columns, less its 56px
+ * gap, wider than 860px, and the full content width below that, where the
+ * split stacks.
+ *
+ * @return string
+ */
+function field_and_vine_split_photo_sizes() {
+	return '(min-width: 1328px) 667px, (min-width: 1280px) calc((100vw - 184px) * 0.5833), (min-width: 861px) calc((90vw - 56px) * 0.5833), (min-width: 400px) 90vw, calc(100vw - 40px)';
 }
 
 /**
@@ -353,8 +570,9 @@ function field_and_vine_phone_photo_srcset( $attachment_id, $size ) {
 /**
  * Renders an entry photo's slot and any image's plan mark: the figure gets
  * "fv-photo" and its slot's class ("fv-slot-lead", "fv-slot-landscape",
- * "fv-slot-portrait" or "fv-slot-wide"), the image a sizes attribute for the
- * width it shows at, and a plan "fv-plan", so it shows whole.
+ * "fv-slot-portrait", "fv-slot-wide" or "fv-slot-story"), the image a sizes
+ * attribute for the width it shows at, and a plan "fv-plan", so it shows
+ * whole.
  *
  * @param string $content Rendered image.
  * @param array  $block   Parsed block.
@@ -380,15 +598,16 @@ function field_and_vine_render_entry_photo( $content, $block ) {
 	}
 	if ( '' !== $slot && $tags->next_tag( 'img' ) ) {
 		$share = isset( $block['attrs']['fvShare'] ) ? (float) $block['attrs']['fvShare'] : 0.5;
-		$tags->set_attribute( 'sizes', field_and_vine_photo_sizes( $share ) );
+		$tags->set_attribute( 'sizes', 'story' === $slot ? field_and_vine_split_photo_sizes() : field_and_vine_photo_sizes( $share ) );
 
 		/*
-		 * Photos after the lead also offer their phone size, where the photo
-		 * is at least that wide on a desktop (1200px of content), so desktops
-		 * keep their files. A portrait beside one landscape photo, 432px wide
-		 * there, keeps WordPress's sizes.
+		 * Gallery photos after the lead also offer their phone size, where
+		 * the photo is at least that wide on a desktop (1200px of content),
+		 * so desktops keep their files. The photo beside the story is a photo
+		 * beside text, which runs the full width on phones, so it keeps
+		 * WordPress's sizes.
 		 */
-		if ( 'lead' !== $slot && 1200 * $share >= FIELD_AND_VINE_PHONE_PHOTO_WIDTH && ! empty( $block['attrs']['id'] ) && ! $tags->get_attribute( 'srcset' ) ) {
+		if ( ! in_array( $slot, array( 'lead', 'story' ), true ) && 1200 * $share >= FIELD_AND_VINE_PHONE_PHOTO_WIDTH && ! empty( $block['attrs']['id'] ) && ! $tags->get_attribute( 'srcset' ) ) {
 			$size   = isset( $block['attrs']['sizeSlug'] ) && is_string( $block['attrs']['sizeSlug'] ) ? $block['attrs']['sizeSlug'] : 'full';
 			$srcset = field_and_vine_phone_photo_srcset( (int) $block['attrs']['id'], $size );
 			if ( '' !== $srcset ) {

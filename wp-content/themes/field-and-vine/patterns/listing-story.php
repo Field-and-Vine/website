@@ -3,7 +3,7 @@
  * Title: Listing story: the setting and what it offers
  * Slug: field-and-vine/listing-story
  * Categories: field-and-vine-entries
- * Description: "The setting" and what the property offers, such as its location, water and views, each a heading styled as a label with its text below, beside a photo. No pricing.
+ * Description: "The setting" and what the property offers, such as its location, water and views, each a heading styled as a label with its text below. The page sets it after the gallery's first row, beside the next landscape photo in the gallery, or on its own when no photo is left for it. No pricing.
  * Post Types: fv_listing, page
  *
  * @package Field_And_Vine
@@ -43,9 +43,6 @@ defined( 'ABSPATH' ) || exit;
 </div>
 <!-- /wp:group -->
 
-<!-- wp:image {"aspectRatio":"3/2","scale":"cover","sizeSlug":"large"} -->
-<figure class="wp-block-image size-large"><img alt="" style="aspect-ratio:3/2;object-fit:cover"/></figure>
-<!-- /wp:image -->
 </div>
 <!-- /wp:group -->
 </section>

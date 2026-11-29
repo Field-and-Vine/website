@@ -3,7 +3,7 @@
  * Title: Numbered stages on charcoal
  * Slug: field-and-vine/numbered-stages
  * Categories: field-and-vine-sections
- * Description: Numbered steps set on a charcoal band, as text without photos.
+ * Description: Numbered steps set on a charcoal band, as text without photos, one stage to a row: the number and title together on the left and the paragraph on the right. The band ends with a link.
  *
  * @package Field_And_Vine
  */
@@ -115,5 +115,9 @@ defined( 'ABSPATH' ) || exit;
 <!-- /wp:group -->
 </div>
 <!-- /wp:group -->
+
+<!-- wp:paragraph {"className":"is-style-fv-arrow"} -->
+<p class="is-style-fv-arrow"><a href="/our-work/">[Link]</a></p>
+<!-- /wp:paragraph -->
 </section>
 <!-- /wp:group -->
