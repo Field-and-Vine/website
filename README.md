@@ -104,6 +104,7 @@ The header, footer, closing invitation and contact pattern show the company's co
 - **A card with no photo yet**, such as a planned home before its rendering, keeps an empty space of the photo's shape, with its tag where a photo card's sits, so its text lines up with the photo cards beside it. Adding a featured image turns it into a photo card.
 - **A grid of exactly four** sits four across from 1100px and two by two below that, down to one column on phones, never three and one.
 - **A section heading with no label** has the line beside it start level with the heading.
+- **Arrow links** are 44px tall tap targets at every width. The link's padding makes up the height and an equal negative margin takes it back, so the text around it stays where it was.
 - **Footer links** on phones and tablets are 44px tap targets.
 
 ### Contact form
