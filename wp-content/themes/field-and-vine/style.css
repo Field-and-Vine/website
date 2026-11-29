@@ -587,6 +587,17 @@ label:has(+ input, + select, + textarea) {
 	background: var(--fv-ivory);
 }
 
+/* A numbered card is the card component: a white panel with the card border and a 24px title. */
+.fv-point:has(> .fv-number):not(.fv-nothing-listed) {
+	background: var(--fv-white);
+	border-color: var(--wp--custom--card-border);
+}
+
+.fv-point:has(> .fv-number) > .wp-block-heading {
+	font-size: 24px;
+	line-height: 1.25;
+}
+
 .fv-nothing-listed {
 	background: var(--fv-warm-ivory);
 }

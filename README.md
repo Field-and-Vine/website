@@ -136,7 +136,7 @@ The Contact page's form is a Fluent Forms form set to **Inherit Theme Style**, a
 | Numbered section heading | A number and label, the section heading and a line beside it, lined up at the bottom. |
 | Cards: one large beside two | Static cards, each photo and line editable. |
 | Cards: three-column grid | Static cards in three columns. |
-| Numbered cards on warm ivory | Three numbered cards on a warm ivory band, each with its number above its title, set apart by space with no divider between them. On phones they become plain rows separated by dividers. |
+| Numbered cards on warm ivory | Three numbered cards on a warm ivory band, each a white card with its number above its 24px title, set apart by space with no divider between them. On phones they become plain rows separated by dividers. |
 | Where we build on charcoal | The places we build beside a photo; its section is the opening strip's "Where we build" target. |
 | Photo panel on charcoal | A photo with a label, heading, line and link. |
 | Numbered stages on charcoal | Five numbered steps as text. |
