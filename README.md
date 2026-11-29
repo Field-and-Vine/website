@@ -61,6 +61,10 @@ The theme reads them with `field_and_vine_site_detail( $key )`, or in block mark
 - The block binding source `field-and-vine/entry`, with `{"key": "fv_location"}` and the like, shows that field of the block's post; `{"key": "fv_card_tag"}` shows the card's tag.
 - `field_and_vine_entry_tag( $post )`: the tag a gallery card shows.
 
+### Contact form's Previous page
+
+The contact form is a Fluent Forms form, built in wp-admin, with a hidden field named `previous_page`. The plugin's `assets/previous-page.js` fills it with the page the visitor came from, or leaves it empty for a direct visit. It runs in the visitor's browser, so each visitor sends their own previous page and the page cache never fixes one value into the page. It loads only on pages that show a form: Fluent Forms queues its submission script only where it renders one, and the plugin adds this script after it.
+
 ### Search, Analytics and structured data
 
 - **Search titles and descriptions:** The SEO Framework's per-entry title and description, the post meta `_genesis_title` and `_genesis_description`, are readable and writable in the REST API's `meta` for pages, posts, Projects and Listings, by whoever can edit the entry.
@@ -102,6 +106,15 @@ The header, footer, closing invitation and contact pattern show the company's co
 - **A section heading with no label** has the line beside it start level with the heading.
 - **Footer links** on phones and tablets are 44px tap targets.
 
+### Contact form
+
+The Contact page's form is a Fluent Forms form set to **Inherit Theme Style**, and `style.css` gives it the Screen Brand Standards' form fields, buttons and states: labels above white fields, the filled Send button with its hover, the keyboard focus outline, required-field errors and the confirmation that replaces the form once it is sent. Neither of Fluent Forms' public stylesheets loads (`inc/forms.php`): its default look is turned off with its `fluentform/load_default_public` filter, and its layout stylesheet is taken out, with the few rules of it the form uses carried in `style.css`. A new kind of field added to the form in wp-admin may need styling here.
+
+- **Errors:** every field with an error shows it the same way: a charcoal border, drawn 2px wide inside the field, and its message below in charcoal small text after a warning mark, so color alone carries no meaning. The Screen Brand Standards set no error color, so errors use charcoal until Marketing sets one.
+- **First error in sight:** when a send fails, `assets/js/form.js` brings the first field with an error into view below the sticky header before Fluent Forms scrolls to it, since Fluent Forms' own scroll leaves it under the header.
+- **Spam trap:** the honeypot field (`.ff-hpsf-container`) is hidden from people at every width.
+- **The form's card** keeps no empty photo space, unlike other cards without a photo.
+
 ### Patterns
 
 | Pattern | Use |
@@ -126,7 +139,7 @@ The header, footer, closing invitation and contact pattern show the company's co
 | Project story, Listing story | The setting and the home, or what the property offers, beside a photo. |
 | Client quotes on charcoal | Three short quotes. The opening quotation mark comes before a quote's first paragraph only. |
 | Text | A heading and paragraphs at reading width, such as for Privacy. |
-| Contact: form and details | The form's card beside the phone, email and office. The card holds the form's place until the contact form is added. |
+| Contact: form and details | The form's card beside the phone, email and office. The card holds the form's place until the contact form is added; the [Contact form](#contact-form) section describes the form's look. |
 | Closing invitation | A card with the Contact us button, the phone number and the email address. |
 
 The map is a copy of company-library's `departments/client_relationships/website/resources/Belle_Meade_Map.svg`, the one maintained file; a change to the map is made there and copied here unchanged.
