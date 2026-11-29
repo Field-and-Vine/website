@@ -3,7 +3,7 @@
  * Title: Listing gallery: photos and facts
  * Slug: field-and-vine/listing-gallery
  * Categories: field-and-vine-entries
- * Description: A Listing page's photos, or a rendering for a planned home, followed by its facts row: Setting, Type, Size and Status from the Listing details. No pricing.
+ * Description: The page's photos and facts row. The first photo leads and the facts row (Setting, Type, Size and Status from the Listing details) shows directly below it, then the rest of the photos, set in rows by their own shape. Tapping a photo opens it larger. No pricing.
  * Post Types: fv_listing
  *
  * @package Field_And_Vine

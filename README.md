@@ -47,6 +47,10 @@ A finished home for sale is entered twice:
 
 While the Listing is published, the Project's Our Work card links to the Listing, and a visit to the Project's own address is redirected there (302). When the home sells, fill in the Project's page, then unpublish the Listing, and the Project links to its own page again. A redirect from the Listing's address to the Project's keeps old links working.
 
+### Plans
+
+A floor plan or site plan is marked as a plan on its media item: tick **Plan** in the image's details, in the Media Library or in the editor's media window when choosing an image or featured image. The mark is the attachment's post meta `fv_plan`, also in the REST API's `meta` for media (`/wp-json/wp/v2/media/<id>`). The theme shows a marked image whole, never cropped, wherever it appears: in a gallery, beside text and as a card's featured image. A new plan needs only the mark, no code change.
+
 ### Site details
 
 An administrator sets the company's contact details under **Settings → Site details**: the office address, its directions link, the phone number, the email address, the builder's license number, the office's map coordinates and their directions link, and social links. The repository is public, so these live in WordPress, never in its files.
@@ -60,6 +64,7 @@ The theme reads them with `field_and_vine_site_detail( $key )`, or in block mark
 - `field_and_vine_project_listing( $post )`: the published Listing a Project's home is for sale under, if any.
 - The block binding source `field-and-vine/entry`, with `{"key": "fv_location"}` and the like, shows that field of the block's post; `{"key": "fv_card_tag"}` shows the card's tag.
 - `field_and_vine_entry_tag( $post )`: the tag a gallery card shows.
+- `field_and_vine_is_plan( $attachment_id )`: whether a media item is marked as a plan.
 
 ### Contact form's Previous page
 
@@ -100,6 +105,9 @@ The header, footer, closing invitation and contact pattern show the company's co
 
 - **Buttons** keep their label on one line.
 - **Tags** sit on a card's photo. A tag set directly in a section, such as a Project page's "Under construction", starts at the content width's edge.
+- **Labels** are the **Label** style on a Paragraph, or on a Heading where the label names a section, such as "The setting" on a Project page, so it stays a heading in the page's structure.
+- **Photo captions** on a Project's or Listing's photos, such as "Concept plan", are tags on the photo's top-left corner: charcoal on ivory with their own border, readable whatever the photo behind them.
+- **Plans**, images marked as plans (see [Plans](#plans)), show whole within their frame on an ivory ground with 16px around them, never cropped; on a Project or Listing page the frame has a thin border.
 - **Card text** starts at the top of the card's body, so a row's labels and titles line up and a longer title makes its card, and the row, taller.
 - **A card with no photo yet**, such as a planned home before its rendering, keeps an empty space of the photo's shape, with its tag where a photo card's sits, so its text lines up with the photo cards beside it. Adding a featured image turns it into a photo card.
 - **A grid of exactly four** sits four across from 1100px and two by two below that, down to one column on phones, never three and one.
@@ -136,12 +144,21 @@ The Contact page's form is a Fluent Forms form set to **Inherit Theme Style**, a
 | Available listings | Listings in Order with their type tags, followed by the "Nothing listed?" card. |
 | Homes in Belle Meade | Projects whose Setting names Belle Meade. |
 | Neighborhood map | The illustrative Belle Meade plan, `assets/images/belle-meade-map.svg`. The theme gives the image the plan's width and height, read from the SVG, so the page keeps its space while it loads. On phones the plan keeps its lot numbers readable and scrolls sideways in its frame, with a "Swipe sideways to see the whole plan" cue below it. |
-| Project gallery, Listing gallery | Photos, the first one wide, then the entry's facts row from its details. With no photos yet, the gallery is left out and the facts row follows the entry's name. The theme gives each photo a `sizes` attribute for the width it shows at, up to 1200px for the first, so the browser loads a file large enough for it. |
-| Project story, Listing story | The setting and the home, or what the property offers, beside a photo. |
+| Project gallery, Listing gallery | One Gallery of the entry's photos, followed by its facts row from its details. The page shows the first photo as the wide lead, the facts row directly below it, then the rest of the photos, as [Entry photos](#entry-photos) describes. With no photos yet, the gallery is left out and the facts row follows the entry's name. |
+| Project story, Listing story | "The setting" and "The home", or what the property offers, each a level-2 heading in the Label style with its text below, beside a photo. For commercial work, "The home" becomes "The building". |
 | Client quotes on charcoal | Three short quotes. The opening quotation mark comes before a quote's first paragraph only. |
 | Text | A heading and paragraphs at reading width, such as for Privacy. |
 | Contact: form and details | The form's card beside the phone, email and office. The card holds the form's place until the contact form is added; the [Contact form](#contact-form) section describes the form's look. |
 | Closing invitation | A card with the Contact us button, the phone number and the email address. |
+
+### Entry photos
+
+A Project's or Listing's photos are kept as one Gallery, so editors add and order them in one place, and `inc/galleries.php` lays them out as the page is shown, from each photo's own width and height, so a new photo takes its place without anyone marking it:
+
+- **Lead:** the first photo, across the content width at 2:1 (4:3 on phones), with the facts row directly below it.
+- **Rows:** the rest sit two to a row in the editor's order, as far as pairing allows: two landscape photos side by side in 4:3 slots, or two portrait photos (taller than wide) side by side in 3:4 slots. A row is placed when its second photo comes up. What is left over at the end: one landscape and one portrait sit side by side at the same height; a portrait alone joins the last two landscape photos, stacked beside it; a landscape alone runs across the width at 16:9.
+- **Sizes:** each photo gets a `sizes` attribute for the width it shows at, so the browser loads a file large enough for it.
+- **Larger view:** tapping or clicking a photo (`assets/js/gallery.js`, loaded on Project and Listing pages) opens the complete photo, uncropped, as large as the screen allows, on ivory, with its caption, "Photo 3 of 14", Close, Previous and Next. The arrow keys and a sideways swipe move between photos, Escape closes it, and closing returns focus to the photo that opened it. Each photo is a button with the keyboard focus outline. Nothing in it moves or animates, and the buttons' hover color change is off for visitors who ask for reduced motion. Without the script the photos show as they are.
 
 The map is a copy of company-library's `departments/client_relationships/website/resources/Belle_Meade_Map.svg`, the one maintained file; a change to the map is made there and copied here unchanged.
 
