@@ -147,7 +147,7 @@ The Contact page's form is a Fluent Forms form set to **Inherit Theme Style**, a
 | Cards: one large beside two | Static cards, each photo and line editable. |
 | Cards: three-column grid | Static cards in three columns. |
 | Numbered cards on warm ivory | Three numbered cards on a warm ivory band, each a white card with its number above its 24px title, set apart by space with no divider between them. On phones they become plain rows separated by dividers. |
-| Where we build on charcoal | The places we build beside a photo; its section is the opening strip's "Where we build" target. |
+| Where we build on charcoal | The places we build beside a photo; its section is the opening strip's "Where we build" target. Below 1100px the photo stacks above the places, so each place's label stays on one line. |
 | Photo panel on charcoal | A photo with a label, heading, line and link. |
 | Numbered stages on charcoal | Numbered steps as text, one stage to a row: the number and title together in a left column about a third of the content width, and the paragraph to the right, at most 640px wide. At 860px and narrower the paragraph sits below the title. The band ends with its link. |
 | Photo and text, Text and photo | A photo on one side and text on the other. Text shorter than the photo is centered beside it; when the text is taller, the photo starts at the top of the row. |

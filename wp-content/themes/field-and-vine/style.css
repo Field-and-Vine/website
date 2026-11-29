@@ -2097,6 +2097,17 @@ label:has(+ input, + select, + textarea) {
 	}
 }
 
+/*
+ * The panel of places, such as Home's Where we build, stacks its photo above
+ * its text below 1100px, so each place's label, such as "Greater
+ * Kalamazoo", keeps to one line in its column.
+ */
+@media (max-width: 1099px) {
+	.fv-panel:has(.fv-places) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
 @media (max-width: 760px) {
 	.fv-panel {
 		grid-template-columns: minmax(0, 1fr);
