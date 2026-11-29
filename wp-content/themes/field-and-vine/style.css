@@ -484,6 +484,11 @@ label:has(+ input, + select, + textarea) {
 	margin-block: 0;
 }
 
+/* With no label above the heading, the line beside it starts level with the heading rather than ending level with it. */
+.fv-head:not(:has(.fv-head-title > .is-style-fv-label)) {
+	align-items: flex-start;
+}
+
 .fv-head-title > .is-style-fv-label {
 	margin-block-end: var(--fv-s2);
 }
@@ -1641,6 +1646,36 @@ label:has(+ input, + select, + textarea) {
 	.fv-footer-links {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		column-gap: var(--fv-s3);
+	}
+}
+
+/* Phones and tablets: each footer link is a 44px tap target, with the space between links taken up by the targets themselves. */
+@media (max-width: 760px) {
+	.fv-footer a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+
+	.fv-footer-logo a {
+		display: block;
+	}
+
+	.fv-footer-links {
+		row-gap: 0;
+	}
+
+	.fv-footer-heading.wp-block-heading {
+		margin-bottom: var(--fv-s1);
+	}
+
+	.fv-footer-columns > .fv-footer-contact > p:has(> a) {
+		margin-block-start: 0;
+	}
+
+	.fv-footer-base {
+		padding-block: var(--fv-s2);
+		row-gap: 0;
 	}
 }
 

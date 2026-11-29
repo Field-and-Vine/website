@@ -98,6 +98,8 @@ The header, footer, closing invitation and contact pattern show the company's co
 - **Tags** sit on a card's photo. A tag set directly in a section, such as a Project page's "Under construction", starts at the content width's edge.
 - **A card with no photo yet**, such as a planned home before its rendering, has no image space: its tag sits at the top and its text at the foot, level with the text of the photo cards beside it. Adding a featured image turns it into a photo card.
 - **A grid of exactly four** sits four across from 1100px and two by two below that, down to one column on phones, never three and one.
+- **A section heading with no label** has the line beside it start level with the heading.
+- **Footer links** on phones and tablets are 44px tap targets.
 
 ### Patterns
 
@@ -119,7 +121,7 @@ The header, footer, closing invitation and contact pattern show the company's co
 | Available listings | Listings in Order with their type tags, followed by the "Nothing listed?" card. |
 | Homes in Belle Meade | Projects whose Setting names Belle Meade. |
 | Neighborhood map | The illustrative Belle Meade plan, `assets/images/belle-meade-map.svg`. On phones the plan keeps its lot numbers readable and scrolls sideways in its frame, with a "Swipe sideways to see the whole plan" cue below it. |
-| Project gallery, Listing gallery | Photos, the first one wide, then the entry's facts row from its details. With no photos yet, the gallery is left out and the facts row follows the entry's name. |
+| Project gallery, Listing gallery | Photos, the first one wide, then the entry's facts row from its details. With no photos yet, the gallery is left out and the facts row follows the entry's name. The theme gives each photo a `sizes` attribute for the width it shows at, up to 1200px for the first, so the browser loads a file large enough for it. |
 | Project story, Listing story | The setting and the home, or what the property offers, beside a photo. |
 | Client quotes on charcoal | Three short quotes. |
 | Text | A heading and paragraphs at reading width, such as for Privacy. |
