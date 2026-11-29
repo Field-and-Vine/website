@@ -618,18 +618,14 @@ label:has(+ input, + select, + textarea) {
 	padding-block-start: 0;
 }
 
-/* A page's intro sits close to the section it introduces. */
+/* 40px separates a page's intro from the section that follows it, or from the band that starts it. */
 .fv-intro {
-	padding-block: var(--fv-s4) var(--fv-s3);
+	padding-block: var(--fv-s4);
 }
 
-.fv-intro + .fv-section:not(.has-background),
+.fv-intro.fv-section + .fv-section:not(.has-background),
 .fv-intro + .fv-content > .fv-section:first-child:not(.has-background) {
-	padding-block-start: var(--fv-s3);
-}
-
-.fv-intro + .fv-content > .fv-section.has-background:first-child {
-	margin-block-start: var(--fv-s3);
+	padding-block-start: 0;
 }
 
 .fv-intro > .is-style-fv-label,
@@ -668,6 +664,25 @@ label:has(+ input, + select, + textarea) {
 .fv-link-row {
 	margin-block-start: var(--fv-s3);
 	gap: var(--fv-s2) var(--fv-s4);
+}
+
+/*
+ * In a page's intro, the heading and its line sit in the photo-and-text
+ * split's two columns, the heading in the photo's and the line in the
+ * text's, both lined up at the bottom. Where the split stacks, so does the intro.
+ */
+@media (min-width: 861px) {
+	.fv-intro-row {
+		display: grid;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		gap: var(--fv-s3) var(--fv-s5);
+		align-items: end;
+	}
+
+	.fv-intro-row > .wp-block-heading,
+	.fv-intro-line {
+		max-width: none;
+	}
 }
 
 /* Section heading: label and heading, with a line beside them. */
@@ -903,6 +918,11 @@ label:has(+ input, + select, + textarea) {
 
 .fv-split > * {
 	margin: 0;
+}
+
+/* Text shorter than its photo is centered beside it; when the text is taller, the photo starts at the top of the row. */
+.fv-split > .wp-block-image {
+	align-self: start;
 }
 
 .fv-split img {
@@ -1174,9 +1194,9 @@ label:has(+ input, + select, + textarea) {
 	align-items: start;
 }
 
-/* The form's card and the details start 30px below the introduction, with nothing between them. */
-.fv-intro.fv-section + .fv-contact-section.fv-section:not(.has-background) {
-	padding-block-start: calc(30px - var(--fv-s3));
+/* On Contact, the form's card and the details start 30px below the introduction, with nothing between them. */
+.fv-intro.fv-section:has(+ .fv-contact-section) {
+	padding-block-end: 30px;
 }
 
 /* In two columns, the introduction's line starts where the details column, and its "Call", start. */
@@ -1749,7 +1769,7 @@ label:has(+ input, + select, + textarea) {
 /* ---------- Footer ---------- */
 
 .fv-footer {
-	padding-block-start: var(--fv-s4);
+	padding-block-start: var(--fv-s5);
 	font-size: var(--wp--preset--font-size--small);
 }
 
@@ -1777,8 +1797,13 @@ label:has(+ input, + select, + textarea) {
 	margin-block-start: 8px;
 }
 
+/*
+ * The logo's file keeps clear space around its artwork: at 175px wide, 12.5px
+ * at the left and 10.9px at the top. Negative margins cancel it, so the
+ * artwork lines up with the text below it and the tops of the column headings.
+ */
 .fv-footer-brand > .fv-footer-logo {
-	margin: 0 0 var(--fv-s3);
+	margin: -10.875px 0 var(--fv-s3) -12.5px;
 }
 
 .fv-footer-logo img {
@@ -1795,7 +1820,6 @@ label:has(+ input, + select, + textarea) {
 	margin-block-start: var(--fv-s2);
 	font-size: var(--wp--preset--font-size--small);
 	letter-spacing: 0.02em;
-	color: var(--fv-light-sage);
 }
 
 .fv-footer-heading.wp-block-heading {
@@ -1821,6 +1845,20 @@ label:has(+ input, + select, + textarea) {
 	padding-block: var(--fv-s3);
 	gap: var(--fv-s2);
 	font-size: var(--wp--preset--font-size--small);
+}
+
+/* Wider than phones, the bottom row uses the columns above it: the copyright under the brand, the coordinates under Visit or call, and Privacy with any social links under Explore. */
+@media (min-width: 761px) {
+	.fv-footer-base.is-layout-flex {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+		gap: var(--fv-s4);
+		align-items: center;
+	}
+
+	.fv-footer-end {
+		justify-content: flex-start;
+	}
 }
 
 .fv-footer-base > * {
@@ -2116,8 +2154,30 @@ label:has(+ input, + select, + textarea) {
 		margin-bottom: var(--fv-s1);
 	}
 
+	/*
+	 * Visit or call in two groups: the address, "Visits by appointment" and
+	 * Directions 8px apart, then the phone number and email address, each a
+	 * 44px row. Directions' 44px target reaches into the space around it
+	 * without moving the lines, and the groups sit 32px apart between their
+	 * lines of text.
+	 */
 	.fv-footer-columns > .fv-footer-contact > p:has(> a) {
 		margin-block-start: 0;
+	}
+
+	.fv-footer-contact > p:has(> a:not([href^="tel:"]):not([href^="mailto:"])) {
+		margin-block-start: 8px;
+	}
+
+	.fv-footer-contact > p:has(> a:not([href^="tel:"]):not([href^="mailto:"])) > a {
+		display: inline-block;
+		min-height: 0;
+		padding-block: calc((44px - 1lh) / 2);
+		margin-block: calc((1lh - 44px) / 2);
+	}
+
+	.fv-footer-contact > p:not(:has(> a[href^="tel:"], > a[href^="mailto:"])) + p:has(> a[href^="tel:"], > a[href^="mailto:"]) {
+		margin-block-start: calc(32px - (44px - 1lh) / 2);
 	}
 
 	.fv-footer-base {
