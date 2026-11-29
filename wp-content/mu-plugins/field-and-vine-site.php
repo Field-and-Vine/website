@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Field and Vine Site
- * Description: The site's own entry types, details and functions, kept apart from the theme: Projects and Listings with their galleries' ordering, the company's site details, The SEO Framework's title and description in the REST API, the Google Analytics tag on Production and the company's structured data.
- * Version: 1.2.0
+ * Description: The site's own entry types, details and functions, kept apart from the theme: Projects and Listings with their galleries' ordering, the company's site details, The SEO Framework's title and description in the REST API, the Google Analytics tag on Production, the company's structured data and the contact form's Previous page field.
+ * Version: 1.3.0
  *
  * WordPress loads only the PHP files directly inside mu-plugins, so this file
  * loads the plugin's folder, field-and-vine-site/. The deploys write that
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FIELD_AND_VINE_SITE_VERSION', '1.2.0' );
+define( 'FIELD_AND_VINE_SITE_VERSION', '1.3.0' );
 define( 'FIELD_AND_VINE_SITE_DIR', __DIR__ . '/field-and-vine-site' );
 
 /**
@@ -34,6 +34,7 @@ $field_and_vine_site_includes = array(
 	'seo-fields.php',
 	'analytics.php',
 	'structured-data.php',
+	'forms.php',
 );
 
 // An incomplete deploy leaves the plugin off rather than stopping the site.
