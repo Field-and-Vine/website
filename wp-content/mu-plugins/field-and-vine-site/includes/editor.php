@@ -45,6 +45,9 @@ function field_and_vine_enqueue_entry_panel() {
 			'key'   => $key,
 			'label' => $field['label'],
 		);
+		if ( isset( $field['help'] ) ) {
+			$entry['help'] = $field['help'];
+		}
 		if ( isset( $field['choices'] ) ) {
 			$entry['choices'] = array( array( 'value' => '', 'label' => __( 'Not set', 'field-and-vine' ) ) );
 			foreach ( $field['choices'] as $value => $label ) {

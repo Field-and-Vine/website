@@ -1,7 +1,7 @@
 <?php
 /**
  * How the theme's blocks render: the menu's current page, blocks whose bound
- * detail is not set, and the footer's social links.
+ * detail is not set, the footer's social links and the gallery photos' sizes.
  *
  * @package Field_And_Vine
  */
@@ -167,3 +167,37 @@ function field_and_vine_social_link_name( $url ) {
 	);
 	return isset( $names[ $host ] ) ? $names[ $host ] : $host;
 }
+
+/**
+ * Tells the browser how wide each photo of a Project or Listing gallery (the
+ * "fv-gallery" Gallery) shows, so it picks a file large enough for it. Left to
+ * WordPress, the "large" size's sizes attribute caps every photo at 1024px,
+ * so the first photo, which runs the full content width of up to 1200px,
+ * would load the 1024px file and be enlarged. The other photos sit two to a
+ * row with a 16px gap. The widths follow theme.json: content up to 1200px and
+ * side margins of 5vw, between 20px and 64px.
+ *
+ * @param string $content Rendered gallery.
+ * @param array  $block   Parsed block.
+ * @return string
+ */
+function field_and_vine_gallery_image_sizes( $content, $block ) {
+	$class = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
+	if ( false === strpos( $class, 'fv-gallery' ) ) {
+		return $content;
+	}
+
+	$lead = '(min-width: 1328px) 1200px, (min-width: 1280px) calc(100vw - 128px), (min-width: 400px) 90vw, calc(100vw - 40px)';
+	$pair = '(min-width: 1328px) 592px, (min-width: 1280px) calc(50vw - 72px), (min-width: 400px) calc(45vw - 8px), calc(50vw - 28px)';
+
+	$tags  = new WP_HTML_Tag_Processor( $content );
+	$first = true;
+	while ( $tags->next_tag( 'img' ) ) {
+		if ( null !== $tags->get_attribute( 'srcset' ) ) {
+			$tags->set_attribute( 'sizes', $first ? $lead : $pair );
+		}
+		$first = false;
+	}
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block_core/gallery', 'field_and_vine_gallery_image_sizes', 10, 2 );

@@ -76,6 +76,9 @@
 					update( field.key, next );
 				},
 			} );
+			if ( field.help ) {
+				props.help = field.help;
+			}
 			if ( field.choices ) {
 				props.options = field.choices;
 				return el( SelectControl, props );
