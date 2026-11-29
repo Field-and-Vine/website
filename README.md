@@ -75,7 +75,7 @@ The theme carries Client Relationships' Screen Brand Standards and Website Desig
 
 `theme.json` holds the design tokens: the brand palette and its shades, the type sizes, the spacing steps (8, 16, 24, 40 and 56px), section spacing that scales from 56 to 80px with screen width, content up to 1200px wide and side margins of 20 to 64px. The editor offers only these colors and sizes. Neighboring sections on the same background share one gap.
 
-The fonts are served from `assets/fonts/`, so no page loads a font from Google or any other outside server. They are converted to WOFF2 from the static instances in company-library's brand fonts, with their licenses beside them:
+The fonts are served from `assets/fonts/`, so no page loads a font from Google or any other outside server. Every page preloads Newsreader Titles, the font of its main heading, so it loads alongside the stylesheet. They are converted to WOFF2 from the static instances in company-library's brand fonts, with their licenses beside them:
 
 - Manrope at 400, 500 and 700, so bold text uses the real bold face.
 - Newsreader's Titles cut (optical size 28), as "Newsreader Titles", for the display heading and page titles: every `h1`.
@@ -96,7 +96,8 @@ The header, footer, closing invitation and contact pattern show the company's co
 
 - **Buttons** keep their label on one line.
 - **Tags** sit on a card's photo. A tag set directly in a section, such as a Project page's "Under construction", starts at the content width's edge.
-- **A card with no photo yet**, such as a planned home before its rendering, has no image space: its tag sits at the top and its text at the foot, level with the text of the photo cards beside it. Adding a featured image turns it into a photo card.
+- **Card text** starts at the top of the card's body, so a row's labels and titles line up and a longer title makes its card, and the row, taller.
+- **A card with no photo yet**, such as a planned home before its rendering, keeps an empty space of the photo's shape, with its tag where a photo card's sits, so its text lines up with the photo cards beside it. Adding a featured image turns it into a photo card.
 - **A grid of exactly four** sits four across from 1100px and two by two below that, down to one column on phones, never three and one.
 - **A section heading with no label** has the line beside it start level with the heading.
 - **Footer links** on phones and tablets are 44px tap targets.
@@ -105,7 +106,7 @@ The header, footer, closing invitation and contact pattern show the company's co
 
 | Pattern | Use |
 |---|---|
-| Opening | Home only: a full-width photo with an ivory panel over its lower edge, its text on the content grid, then a charcoal strip of three numbered links, compact rows up to tablets. The photo is cropped toward its middle and lower part, so a home photographed from its approach stays above the panel. The heading sets in three or four balanced lines; words joined by a non-breaking space, such as "Greater&nbsp;Kalamazoo", stay on one line, and on the narrowest phones the heading steps just under the display size so they fit. |
+| Opening | Home only, a full-screen opening: the header, the opening and its charcoal strip of three numbered links fill the first screen together at every size (in `svh`, which ignores phones' browser bars), so a visitor lands on the photo, the panel and the strip. The photo fills the opening behind the ivory panel with a centered crop, so any photo can lead; the panel sits centered on the left with its text on the content grid. On tablets and phones the panel runs the full width above the strip, the photo fills the space above it, and the strip's links are compact 44px rows. On a screen too short for the panel and the strip, the opening grows rather than cutting anything off. The heading sets in three or four balanced lines; words joined by a non-breaking space, such as "Greater&nbsp;Kalamazoo", stay on one line, and on the narrowest phones the heading steps just under the display size so they fit. |
 | Page intro | A page's label, main heading and one line, for every page but Home. |
 | Numbered section heading | A number and label, the section heading and a line beside it. |
 | Cards: one large beside two | Static cards, each photo and line editable. |
@@ -120,10 +121,10 @@ The header, footer, closing invitation and contact pattern show the company's co
 | Remodels and commercial band | Remodels and commercial work in Order, on warm ivory, with an invitation. |
 | Available listings | Listings in Order with their type tags, followed by the "Nothing listed?" card. |
 | Homes in Belle Meade | Projects whose Setting names Belle Meade. |
-| Neighborhood map | The illustrative Belle Meade plan, `assets/images/belle-meade-map.svg`. On phones the plan keeps its lot numbers readable and scrolls sideways in its frame, with a "Swipe sideways to see the whole plan" cue below it. |
+| Neighborhood map | The illustrative Belle Meade plan, `assets/images/belle-meade-map.svg`. The theme gives the image the plan's width and height, read from the SVG, so the page keeps its space while it loads. On phones the plan keeps its lot numbers readable and scrolls sideways in its frame, with a "Swipe sideways to see the whole plan" cue below it. |
 | Project gallery, Listing gallery | Photos, the first one wide, then the entry's facts row from its details. With no photos yet, the gallery is left out and the facts row follows the entry's name. The theme gives each photo a `sizes` attribute for the width it shows at, up to 1200px for the first, so the browser loads a file large enough for it. |
 | Project story, Listing story | The setting and the home, or what the property offers, beside a photo. |
-| Client quotes on charcoal | Three short quotes. |
+| Client quotes on charcoal | Three short quotes. The opening quotation mark comes before a quote's first paragraph only. |
 | Text | A heading and paragraphs at reading width, such as for Privacy. |
 | Contact: form and details | The form's card beside the phone, email and office. The card holds the form's place until the contact form is added. |
 | Closing invitation | A card with the Contact us button, the phone number and the email address. |

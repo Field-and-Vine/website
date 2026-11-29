@@ -59,6 +59,19 @@ function field_and_vine_enqueue_styles() {
 add_action( 'wp_enqueue_scripts', 'field_and_vine_enqueue_styles' );
 
 /**
+ * Asks the browser for the headline font first, with the stylesheet, so
+ * every page's main heading, such as Home's opening heading, shows in its
+ * own font from the first paint rather than swapping in after it.
+ */
+function field_and_vine_preload_fonts() {
+	printf(
+		'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
+		esc_url( get_theme_file_uri( 'assets/fonts/newsreader-titles.woff2' ) )
+	);
+}
+add_action( 'wp_head', 'field_and_vine_preload_fonts', 1 );
+
+/**
  * The block styles the Screen Brand Standards' components use, offered in
  * the editor's Styles panel.
  */
