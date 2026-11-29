@@ -201,3 +201,52 @@ function field_and_vine_gallery_image_sizes( $content, $block ) {
 	return $tags->get_updated_html();
 }
 add_filter( 'render_block_core/gallery', 'field_and_vine_gallery_image_sizes', 10, 2 );
+
+/**
+ * Gives the Belle Meade map (the "fv-map" Image) the plan's own width and
+ * height, read from the SVG file, so the browser keeps its space while it
+ * loads and the page doesn't shift. Pages built from the pattern keep the
+ * image's markup in their content, so the size is added as the page shows.
+ *
+ * @param string $content Rendered image.
+ * @param array  $block   Parsed block.
+ * @return string
+ */
+function field_and_vine_map_image_size( $content, $block ) {
+	$class = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
+	if ( false === strpos( $class, 'fv-map' ) ) {
+		return $content;
+	}
+
+	$size = field_and_vine_map_size();
+	if ( ! $size ) {
+		return $content;
+	}
+
+	$tags = new WP_HTML_Tag_Processor( $content );
+	if ( $tags->next_tag( 'img' ) && null === $tags->get_attribute( 'width' ) && null === $tags->get_attribute( 'height' ) ) {
+		$tags->set_attribute( 'width', (string) $size[0] );
+		$tags->set_attribute( 'height', (string) $size[1] );
+	}
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block_core/image', 'field_and_vine_map_image_size', 10, 2 );
+
+/**
+ * The map's width and height from its SVG's root element, or null.
+ *
+ * @return int[]|null
+ */
+function field_and_vine_map_size() {
+	static $size = false;
+	if ( false !== $size ) {
+		return $size;
+	}
+
+	$size = null;
+	$head = file_get_contents( get_theme_file_path( 'assets/images/belle-meade-map.svg' ), false, null, 0, 1024 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+	if ( is_string( $head ) && preg_match( '/<svg\b[^>]*\bwidth="(\d+)"[^>]*\bheight="(\d+)"/', $head, $match ) ) {
+		$size = array( (int) $match[1], (int) $match[2] );
+	}
+	return $size;
+}

@@ -7,7 +7,7 @@ Description: Block theme for field-vine.com. It carries the Screen Brand Standar
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Version: 0.3.0
+Version: 0.4.0
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: field-and-vine
@@ -291,17 +291,26 @@ label:has(+ input, + select, + textarea) {
 }
 
 /*
- * A card with no photo yet, such as a planned home before its rendering: no
- * image space, its tag at the top and its text set at the foot of the card,
- * level with the text of the photo cards beside it.
+ * Card text starts at the top of its body, so a row's labels and titles line
+ * up and a longer title makes its card, and the row, taller. A card with no
+ * photo yet, such as a planned home before its rendering, keeps an empty
+ * space of the photo's shape, with its tag where a photo card's sits, so its
+ * text lines up with the photo cards beside it.
  */
-.is-style-fv-card:not(:has(> .wp-block-image img, > .wp-block-post-featured-image img)) > .fv-tag {
-	position: static;
-	margin: var(--fv-s3) var(--fv-s3) 0 !important;
+.is-style-fv-card:not(:has(> .wp-block-image img, > .wp-block-post-featured-image img))::before {
+	content: "";
+	display: block;
+	aspect-ratio: 4 / 3;
 }
 
-.is-style-fv-card:not(:has(> .wp-block-image img, > .wp-block-post-featured-image img)) > .fv-card-body {
-	justify-content: flex-end;
+.fv-query-feature .fv-cards > li:not(:first-child) .is-style-fv-card:not(:has(> .wp-block-post-featured-image img))::before {
+	aspect-ratio: 16 / 9;
+}
+
+.fv-query-feature .fv-cards > li:first-child .is-style-fv-card:not(:has(> .wp-block-post-featured-image img))::before {
+	aspect-ratio: auto;
+	flex: 1;
+	min-height: 360px;
 }
 
 .fv-card-body {
@@ -948,7 +957,8 @@ label:has(+ input, + select, + textarea) {
 	line-height: 1.4;
 }
 
-.fv-quote p::before {
+/* The opening quotation mark, before the quote's first paragraph only. */
+.fv-quote p:first-of-type::before {
 	content: "\201C";
 	display: block;
 	font-size: 48px;
@@ -983,18 +993,30 @@ label:has(+ input, + select, + textarea) {
 /* ---------- Opening (Home) ---------- */
 
 /*
- * The full-width photo, then the ivory panel set over its lower edge, with
- * the panel's text on the content grid of the sections below. The panel sits
- * in the page's flow, so the opening always holds it, and it covers only the
- * photo's lower edge, so the photo's subject stays in view at every width.
- * The crop favors the middle and lower part of the photo, where a home
- * photographed from its approach usually sits.
+ * A full-screen opening: the header, the opening and the charcoal strip of
+ * three links below it fill the first screen together, so a visitor lands on
+ * the photo, the panel and the strip. The photo fills the opening behind the
+ * ivory panel with a centered crop, so any photo can lead, and the panel sits
+ * centered on the left with its text on the content grid of the sections
+ * below. svh ignores phones' browser bars as they show and hide. The panel is
+ * in the page's flow, so on a screen too short for the panel and the strip
+ * the opening grows rather than cutting anything off.
  */
+:root {
+	/* The strip's height: one row of three links, or three compact rows on tablets and phones. */
+	--fv-strip-height: 94px;
+}
+
 .fv-opening {
 	/* Where the content grid starts, and the panel's side padding: 40px, or less where the margin is narrower. */
 	--fv-grid-left: max(var(--wp--style--root--padding-left), calc((100% - var(--wp--style--global--content-size)) / 2));
 	--fv-panel-pad: min(var(--fv-s4), var(--fv-grid-left));
 	position: relative;
+	display: grid;
+	align-items: center;
+	box-sizing: border-box;
+	min-height: calc(100svh - var(--fv-header-height) - var(--wp-admin--admin-bar--height, 0px) - var(--fv-strip-height));
+	padding-block: var(--fv-s5);
 	margin: 0;
 }
 
@@ -1003,16 +1025,17 @@ label:has(+ input, + select, + textarea) {
 }
 
 .fv-opening-photo {
+	position: absolute;
+	inset: 0;
 	margin: 0;
-	height: clamp(280px, min(50vw, 70vh), 720px);
 }
 
 .fv-opening-photo img {
 	display: block;
 	width: 100%;
-	height: 100%;
+	height: 100% !important;
 	object-fit: cover;
-	object-position: 42% 85%;
+	object-position: 50% 50%;
 	border-radius: 0;
 }
 
@@ -1021,10 +1044,10 @@ label:has(+ input, + select, + textarea) {
 	z-index: 1;
 	box-sizing: border-box;
 	width: calc(min(640px, 100% - 2 * var(--fv-grid-left)) + 2 * var(--fv-panel-pad));
-	margin: calc(-1 * var(--fv-s5)) 0 0 calc(var(--fv-grid-left) - var(--fv-panel-pad)) !important;
+	margin: 0 0 0 calc(var(--fv-grid-left) - var(--fv-panel-pad)) !important;
 	background: var(--fv-ivory);
 	padding: var(--fv-s4) var(--fv-panel-pad);
-	border-radius: var(--fv-radius) var(--fv-radius) 0 0;
+	border-radius: var(--fv-radius);
 }
 
 /* Where the side margin is under 64px, the panel starts at the screen's edge, with its text still on the grid. */
@@ -1035,11 +1058,34 @@ label:has(+ input, + select, + textarea) {
 
 	.fv-opening-panel {
 		border-top-left-radius: 0;
+		border-bottom-left-radius: 0;
 	}
 }
 
-/* On tablets and phones the panel runs the full width below the photo. */
+/*
+ * On tablets and phones the panel runs the full width at the foot of the
+ * opening, just above the strip, and the photo fills the space above it, at
+ * least 96px tall, with its crop centered in what shows.
+ */
 @media (max-width: 900px) {
+	.fv-opening {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		padding-block: 0;
+	}
+
+	.fv-opening-photo {
+		position: relative;
+		inset: auto;
+		flex: 1 0 96px;
+	}
+
+	.fv-opening-photo img {
+		position: absolute;
+		inset: 0;
+	}
+
 	.fv-opening-panel {
 		width: 100%;
 		border-radius: 0;
@@ -1070,6 +1116,7 @@ label:has(+ input, + select, + textarea) {
 .fv-strip-items {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
+	min-height: var(--fv-strip-height);
 }
 
 .fv-strip-item {
@@ -1144,6 +1191,17 @@ label:has(+ input, + select, + textarea) {
 }
 
 /* ---------- Header ---------- */
+
+/* The header's height, for layouts that fit the first screen below it: one 80px row and its border, or two rows on phones. */
+:root {
+	--fv-header-height: 81px;
+}
+
+@media (max-width: 600px) {
+	:root {
+		--fv-header-height: 105px;
+	}
+}
 
 .fv-header-part {
 	position: sticky;
@@ -1516,13 +1574,16 @@ label:has(+ input, + select, + textarea) {
 	}
 
 	.fv-opening-panel {
-		margin-top: calc(-1 * var(--fv-s3)) !important;
 		padding-block: var(--fv-s3);
 	}
 }
 
-/* Up to tablets, the strip's three links are compact rows: number, link and arrow on one line. */
+/* Up to tablets, the strip's three links are compact 44px rows: number, link and arrow on one line. */
 @media (max-width: 860px) {
+	:root {
+		--fv-strip-height: 134px;
+	}
+
 	.fv-strip-items {
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -1531,8 +1592,8 @@ label:has(+ input, + select, + textarea) {
 	.fv-strip-item + .fv-strip-item {
 		grid-template-columns: 28px minmax(0, 1fr) auto;
 		align-items: center;
-		min-height: 48px;
-		padding: 6px 0;
+		min-height: 44px;
+		padding: 4px 0;
 		border-right: 0;
 		border-bottom: 1px solid var(--fv-rule-dark);
 	}
