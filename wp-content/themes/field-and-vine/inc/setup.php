@@ -81,6 +81,9 @@ function field_and_vine_register_block_styles() {
 			'fv-label' => __( 'Label', 'field-and-vine' ),
 			'fv-arrow' => __( 'Arrow link', 'field-and-vine' ),
 		),
+		'core/heading'   => array(
+			'fv-label' => __( 'Label', 'field-and-vine' ),
+		),
 		'core/group'     => array(
 			'fv-card' => __( 'Card', 'field-and-vine' ),
 		),

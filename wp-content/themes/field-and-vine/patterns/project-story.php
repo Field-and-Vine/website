@@ -3,7 +3,7 @@
  * Title: Project story: the setting and the home
  * Slug: field-and-vine/project-story
  * Categories: field-and-vine-entries
- * Description: "The setting" and "The home" beside a photo. For commercial work, change "The home" to "The building".
+ * Description: "The setting" and "The home", each a heading styled as a label with its text below, beside a photo. For commercial work, change "The home" to "The building".
  * Post Types: fv_project, page
  *
  * @package Field_And_Vine
@@ -19,12 +19,8 @@ defined( 'ABSPATH' ) || exit;
 <div class="wp-block-group fv-story-text">
 <!-- wp:group {"className":"fv-story-part","layout":{"type":"default"}} -->
 <div class="wp-block-group fv-story-part">
-<!-- wp:paragraph {"className":"is-style-fv-label"} -->
-<p class="is-style-fv-label">The setting</p>
-<!-- /wp:paragraph -->
-
-<!-- wp:heading -->
-<h2 class="wp-block-heading">[Heading about the place]</h2>
+<!-- wp:heading {"className":"is-style-fv-label"} -->
+<h2 class="wp-block-heading is-style-fv-label">The setting</h2>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
@@ -35,12 +31,8 @@ defined( 'ABSPATH' ) || exit;
 
 <!-- wp:group {"className":"fv-story-part","layout":{"type":"default"}} -->
 <div class="wp-block-group fv-story-part">
-<!-- wp:paragraph {"className":"is-style-fv-label"} -->
-<p class="is-style-fv-label">The home</p>
-<!-- /wp:paragraph -->
-
-<!-- wp:heading -->
-<h2 class="wp-block-heading">[Heading about the design]</h2>
+<!-- wp:heading {"className":"is-style-fv-label"} -->
+<h2 class="wp-block-heading is-style-fv-label">The home</h2>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->

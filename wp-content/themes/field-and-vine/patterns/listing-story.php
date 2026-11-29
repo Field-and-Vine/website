@@ -3,7 +3,7 @@
  * Title: Listing story: the setting and what it offers
  * Slug: field-and-vine/listing-story
  * Categories: field-and-vine-entries
- * Description: The setting and what the property offers, such as its location, water and views, beside a photo. No pricing.
+ * Description: "The setting" and what the property offers, such as its location, water and views, each a heading styled as a label with its text below, beside a photo. No pricing.
  * Post Types: fv_listing, page
  *
  * @package Field_And_Vine
@@ -19,12 +19,8 @@ defined( 'ABSPATH' ) || exit;
 <div class="wp-block-group fv-story-text">
 <!-- wp:group {"className":"fv-story-part","layout":{"type":"default"}} -->
 <div class="wp-block-group fv-story-part">
-<!-- wp:paragraph {"className":"is-style-fv-label"} -->
-<p class="is-style-fv-label">The setting</p>
-<!-- /wp:paragraph -->
-
-<!-- wp:heading -->
-<h2 class="wp-block-heading">[Heading about the place]</h2>
+<!-- wp:heading {"className":"is-style-fv-label"} -->
+<h2 class="wp-block-heading is-style-fv-label">The setting</h2>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
@@ -35,12 +31,8 @@ defined( 'ABSPATH' ) || exit;
 
 <!-- wp:group {"className":"fv-story-part","layout":{"type":"default"}} -->
 <div class="wp-block-group fv-story-part">
-<!-- wp:paragraph {"className":"is-style-fv-label"} -->
-<p class="is-style-fv-label">What it offers</p>
-<!-- /wp:paragraph -->
-
-<!-- wp:heading -->
-<h2 class="wp-block-heading">[Heading]</h2>
+<!-- wp:heading {"className":"is-style-fv-label"} -->
+<h2 class="wp-block-heading is-style-fv-label">What it offers</h2>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
