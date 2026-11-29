@@ -5,9 +5,11 @@
  * Before it scrolls, this brings that field into view below the header, using
  * the page's scroll padding, so Fluent Forms finds it in view and leaves it.
  *
- * It also makes sure the browser's own validation is off on every form, as
- * inc/forms.php sets in the page, so a malformed email address shows the
- * field's message rather than the browser's bubble.
+ * It also turns off the browser's own validation on every form. An email
+ * field is a native email input, so without this the browser stops a send
+ * with a malformed address and shows its own bubble, and Fluent Forms never
+ * shows the field's message. Fluent Forms still checks every field in the
+ * visitor's browser before sending and again on the server.
  */
 ( function ( $ ) {
 	'use strict';
