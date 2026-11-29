@@ -190,12 +190,12 @@ function field_and_vine_gallery_image_sizes( $content, $block ) {
 	$lead = '(min-width: 1328px) 1200px, (min-width: 1280px) calc(100vw - 128px), (min-width: 400px) 90vw, calc(100vw - 40px)';
 	$pair = '(min-width: 1328px) 592px, (min-width: 1280px) calc(50vw - 72px), (min-width: 400px) calc(45vw - 8px), calc(50vw - 28px)';
 
+	// WordPress adds each photo's srcset after the blocks render, and keeps a
+	// sizes attribute that is already there, so it is set on every photo here.
 	$tags  = new WP_HTML_Tag_Processor( $content );
 	$first = true;
 	while ( $tags->next_tag( 'img' ) ) {
-		if ( null !== $tags->get_attribute( 'srcset' ) ) {
-			$tags->set_attribute( 'sizes', $first ? $lead : $pair );
-		}
+		$tags->set_attribute( 'sizes', $first ? $lead : $pair );
 		$first = false;
 	}
 	return $tags->get_updated_html();
