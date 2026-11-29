@@ -382,6 +382,17 @@ label:has(+ input, + select, + textarea) {
 	line-height: 1.4;
 }
 
+/*
+ * Tap target: the link's box is at least 44px tall at every width. Padding
+ * makes up the difference to its lines and an equal negative margin takes it
+ * back, so the link's text and everything around it stay where they were.
+ */
+.is-style-fv-arrow a {
+	display: inline-block;
+	padding-block: calc((44px - 1lh) / 2);
+	margin-block: calc((1lh - 44px) / 2);
+}
+
 .is-style-fv-arrow a::after {
 	content: "→";
 	display: inline-block;
@@ -961,6 +972,7 @@ label:has(+ input, + select, + textarea) {
 }
 
 .fv-fact-label {
+	color: var(--fv-label);
 	font-size: 12px;
 	font-weight: 500;
 	line-height: 1.4;
@@ -1081,6 +1093,7 @@ label:has(+ input, + select, + textarea) {
 }
 
 .fv-detail > .fv-detail-label {
+	color: var(--fv-label);
 	font-size: 12px;
 	font-weight: 500;
 	line-height: 1.4;
@@ -1090,7 +1103,7 @@ label:has(+ input, + select, + textarea) {
 }
 
 .fv-detail > p:not(.fv-detail-label) {
-	font-size: 17px;
+	font-size: var(--wp--preset--font-size--small);
 }
 
 /* Neighborhood map. */
@@ -1522,7 +1535,14 @@ label:has(+ input, + select, + textarea) {
 	}
 }
 
+/* Wider than phones the logo is at least 200px; phones keep 192px, above their 170px minimum. */
 @media (max-width: 980px) {
+	.fv-logo img {
+		width: 200px !important;
+	}
+}
+
+@media (max-width: 600px) {
 	.fv-logo img {
 		width: 192px !important;
 	}
@@ -1613,7 +1633,7 @@ label:has(+ input, + select, + textarea) {
 
 .fv-footer-brand > .fv-footer-license {
 	margin-block-start: var(--fv-s2);
-	font-size: 13px;
+	font-size: var(--wp--preset--font-size--small);
 	letter-spacing: 0.02em;
 	color: var(--fv-light-sage);
 }
@@ -1640,7 +1660,7 @@ label:has(+ input, + select, + textarea) {
 .fv-footer-base {
 	padding-block: var(--fv-s3);
 	gap: var(--fv-s2);
-	font-size: 14px;
+	font-size: var(--wp--preset--font-size--small);
 }
 
 .fv-footer-base > * {
