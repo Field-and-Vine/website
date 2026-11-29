@@ -1,7 +1,7 @@
 <?php
 /**
- * Photo files: every JPEG photo is delivered as WebP, and an image block
- * always shows its media item's current file.
+ * Photo files: every JPEG photo is delivered as WebP, at quality 82, and an
+ * image block always shows its media item's current file.
  *
  * WordPress makes a photo's sizes when it is uploaded. With JPEG mapped to
  * WebP here, it writes each size, and the full size at the photo's own pixel
@@ -12,9 +12,14 @@
  * server's image editor can't write WebP, WordPress keeps JPEG. PNG and other
  * formats stay as they are, such as the Site Icon.
  *
- * Photos already in the media library get their WebP files when their sizes
- * are made again with WP-CLI's "wp media regenerate", which works from each
- * original.
+ * WebP is saved at quality 82, the quality WordPress uses for JPEG. Left to
+ * itself, WordPress saves WebP at 86, at which detailed photos come out about
+ * as large as the JPEGs they replace; at 82 they are about a sixth smaller and
+ * still closer to the original. Other formats keep WordPress's own quality.
+ *
+ * Photos already in the media library get their WebP files, at this quality,
+ * when their sizes are made again with WP-CLI's "wp media regenerate", which
+ * works from each original.
  *
  * @package Field_And_Vine
  */
@@ -33,6 +38,21 @@ function field_and_vine_photo_output_format( $formats ) {
 	return $formats;
 }
 add_filter( 'image_editor_output_format', 'field_and_vine_photo_output_format' );
+
+/**
+ * Saves WebP at quality 82 instead of WordPress's 86 for WebP. Applies to
+ * every WebP WordPress writes, the sizes made from a JPEG and from a WebP
+ * upload alike, and to the quality WordPress reports for sizes the browser
+ * makes. Any other format's quality passes through unchanged.
+ *
+ * @param int    $quality   Quality WordPress would use.
+ * @param string $mime_type MIME type being saved.
+ * @return int
+ */
+function field_and_vine_photo_quality( $quality, $mime_type ) {
+	return 'image/webp' === $mime_type ? 82 : $quality;
+}
+add_filter( 'wp_editor_set_quality', 'field_and_vine_photo_quality', 10, 2 );
 
 /**
  * Points an image block at its media item's current file for the block's
