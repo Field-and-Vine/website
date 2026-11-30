@@ -111,9 +111,9 @@ add_filter( 'render_block_core/paragraph', 'field_and_vine_hide_empty_bound_bloc
 add_filter( 'render_block_core/heading', 'field_and_vine_hide_empty_bound_block', 20, 2 );
 
 /**
- * Fills the footer's place for social links, a group with the class
- * "fv-social-links", from Settings → Site details. With no links set, the
- * place is left out.
+ * Fills a group with the class "fv-social-links", the footer's row of social
+ * links once one is added under Contact, from Settings → Site details. With
+ * no links set, the group is left out. The README describes adding the row.
  *
  * @param string $content Rendered group.
  * @param array  $block   Parsed block.

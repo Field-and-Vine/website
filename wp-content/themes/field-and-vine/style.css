@@ -7,7 +7,7 @@ Description: Block theme for field-vine.com. It carries the Screen Brand Standar
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Version: 0.15.0
+Version: 0.16.0
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: field-and-vine
@@ -98,7 +98,7 @@ img {
  * enough weight to apply in the editor too. Rules further down that add a
  * margin to a particular child use at least the same weight.
  */
-:root :is(.fv-grid-3, .fv-cards, .fv-card-set, .fv-listings, .fv-feature, .fv-stack, .fv-panel, .fv-panel-text, .fv-panel-item, .fv-places, .fv-stages, .fv-stage, .fv-split, .fv-split-text, .fv-story, .fv-story-text, .fv-story-part, .fv-facts, .fv-fact, .fv-contact, .fv-contact-details, .fv-detail, .fv-card-body, .is-style-fv-card, .fv-point, .fv-head, .fv-head-title, .fv-intro-row, .fv-invitation-card, .fv-opening, .fv-opening-panel, .fv-strip-items, .fv-strip-item, .fv-footer-columns, .fv-footer-columns > *, .fv-footer-base, .fv-footer-end, .fv-header-bar, .fv-header-tools, .fv-link-row) > * {
+:root :is(.fv-grid-3, .fv-cards, .fv-card-set, .fv-listings, .fv-feature, .fv-stack, .fv-panel, .fv-panel-text, .fv-panel-item, .fv-places, .fv-stages, .fv-stage, .fv-split, .fv-split-text, .fv-story, .fv-story-text, .fv-story-part, .fv-facts, .fv-fact, .fv-contact, .fv-contact-details, .fv-detail, .fv-card-body, .is-style-fv-card, .fv-point, .fv-head, .fv-head-title, .fv-intro-row, .fv-invitation-card, .fv-opening, .fv-opening-panel, .fv-strip-items, .fv-strip-item, .fv-footer-columns, .fv-footer-columns > *, .fv-footer-group, .fv-footer-base, .fv-header-bar, .fv-header-tools, .fv-link-row) > * {
 	margin-block: 0;
 }
 
@@ -2101,7 +2101,12 @@ label:has(+ input, + select, + textarea) {
 
 /* ---------- Footer ---------- */
 
+/*
+ * --fv-tap is the height of a footer link's tap target: 44px, or 32px for
+ * the Explore links on screens used with a mouse.
+ */
 .fv-footer {
+	--fv-tap: 44px;
 	padding-block-start: var(--fv-s5);
 	font-size: var(--wp--preset--font-size--small);
 }
@@ -2110,10 +2115,19 @@ label:has(+ input, + select, + textarea) {
 	margin-block: 0;
 }
 
+/*
+ * Wider than phones, three columns starting on the same top line: the brand
+ * block from the content's left edge, the Explore links centered on the
+ * page, and the Office and Contact details ending on the content's right
+ * edge. The outer columns share the room left equally, so Explore stays
+ * centered while both fit; when one needs more room it takes it and Explore
+ * moves aside, always 40px from each neighbor.
+ */
 .fv-footer-columns {
 	display: grid;
-	grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
-	gap: var(--fv-s4);
+	grid-template-columns: 1fr auto 1fr;
+	column-gap: var(--fv-s4);
+	align-items: start;
 	padding-bottom: var(--fv-s4);
 	border-bottom: 1px solid var(--fv-rule-dark);
 }
@@ -2122,17 +2136,39 @@ label:has(+ input, + select, + textarea) {
 	margin: 0;
 }
 
-.fv-footer-columns > * > * {
-	margin-block: 0;
+.fv-footer-brand {
+	justify-self: start;
+	max-width: 340px;
+}
+
+.fv-footer-explore {
+	justify-self: center;
+}
+
+/* The details' lines don't wrap, so the column keeps its width and ends on the content's edge. */
+.fv-footer-details {
+	justify-self: end;
+	display: flex;
+	flex-direction: column;
+	gap: var(--fv-s3);
+	white-space: nowrap;
 }
 
 /*
- * The logo's file keeps clear space around its artwork: at 175px wide, 12.5px
- * at the left and 10.9px at the top. Negative margins cancel it, so the
- * artwork lines up with the text below it and the tops of the column headings.
+ * The logo's file keeps clear space around its artwork: at 175px wide,
+ * 12.9px at the left, 11px at the top and 11.7px at the bottom. Negative
+ * margins cancel it, so the artwork lines up with the text below it and the
+ * tops of the column labels, and the description sits 24px below the
+ * artwork.
  */
 .fv-footer-brand > .fv-footer-logo {
-	margin: -10.875px 0 var(--fv-s3) -12.5px;
+	margin: -10.95px 0 calc(var(--fv-s3) - 11.75px) -12.9px;
+}
+
+/* The link holds only the logo, with no line space below it. */
+.fv-footer-logo > a {
+	display: block;
+	width: fit-content;
 }
 
 .fv-footer-logo img {
@@ -2141,16 +2177,16 @@ label:has(+ input, + select, + textarea) {
 	border-radius: 0;
 }
 
-.fv-footer-brand > p {
-	max-width: 340px;
-}
-
-.fv-footer-brand > .fv-footer-license {
+/* The office's map coordinates, 16px below the description, as plain text. */
+.fv-footer-brand > .fv-footer-coordinates {
 	margin-block-start: var(--fv-s2);
-	font-size: var(--wp--preset--font-size--small);
-	letter-spacing: 0.02em;
+	font-size: 13px;
+	font-weight: 500;
+	letter-spacing: 0.1em;
+	color: var(--fv-light-sage);
 }
 
+/* Explore, Office and Contact: each label sits 8px above its first line. */
 .fv-footer-heading.wp-block-heading {
 	font-family: var(--fv-sans);
 	font-size: 12px;
@@ -2159,71 +2195,73 @@ label:has(+ input, + select, + textarea) {
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--fv-light-sage);
-	margin-bottom: var(--fv-s2);
+	margin-bottom: var(--fv-s1);
 }
 
-/* The Explore links: one list, each line 24px from the next, so each link's 44px tap target stays clear of its neighbors'. */
+/*
+ * The Explore links: one list, each link's line one tap target's height
+ * from the next, so the targets meet without overlapping. That is 44px,
+ * and 32px on screens used with a mouse.
+ */
 .fv-footer-links {
 	list-style: none;
 	margin: 0;
 	padding: 0;
 	display: grid;
-	gap: var(--fv-s3);
+	justify-items: start;
+	gap: calc(var(--fv-tap) - 1lh);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.fv-footer-links {
+		--fv-tap: 32px;
+	}
 }
 
 /*
- * Every footer link but the logo is a 44px tap target at every width. Its
+ * Every footer link but the logo is a tap target of --fv-tap's height. Its
  * padding makes up the height and an equal negative margin takes it back,
  * so the area reaches around the text without moving any line.
  */
 .fv-footer a:not(.fv-footer-logo a) {
 	display: inline-block;
-	padding-block: calc((44px - 1lh) / 2);
-	margin-block: calc((1lh - 44px) / 2);
+	padding-block: calc((var(--fv-tap) - 1lh) / 2);
+	margin-block: calc((1lh - var(--fv-tap)) / 2);
 }
 
-.fv-footer-base {
-	padding-block: var(--fv-s3);
+/*
+ * A row of social icons, when the site has social profiles, goes in the
+ * Contact group after the email address, as the README describes.
+ */
+.fv-footer-contact > .fv-social-links {
+	display: flex;
+	flex-wrap: wrap;
 	gap: var(--fv-s2);
-	font-size: var(--wp--preset--font-size--small);
+	margin: var(--fv-s2) 0 0;
+	padding: 0;
+	list-style: none;
 }
 
-/* Wider than phones, the bottom row uses the columns above it: the copyright under the brand, the coordinates under the contact group, and Privacy with any social links under Explore. */
-@media (min-width: 761px) {
-	.fv-footer-base.is-layout-flex {
-		display: grid;
-		grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
-		gap: var(--fv-s4);
-		align-items: center;
-	}
-
-	.fv-footer-end {
-		justify-content: flex-start;
-	}
+/*
+ * The bottom line: the copyright, the builder's license and Privacy,
+ * left-aligned on one line, with a thin vertical divider between each.
+ */
+.fv-footer-base {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	padding-block: var(--fv-s3);
+	font-size: var(--wp--preset--font-size--small);
 }
 
 .fv-footer-base > * {
 	margin: 0;
 }
 
-.fv-footer-coordinates {
-	font-size: 13px;
-	font-weight: 500;
-	letter-spacing: 0.1em;
-	color: var(--fv-light-sage);
-}
-
-.fv-footer-end {
-	gap: var(--fv-s3);
-}
-
-.fv-social-links {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--fv-s2);
-	list-style: none;
-	margin: 0;
-	padding: 0;
+.fv-footer-base > * + * {
+	margin-inline-start: var(--fv-s2);
+	padding-inline-start: var(--fv-s2);
+	border-inline-start: 1px solid var(--fv-rule-dark);
 }
 
 /* ---------- Narrower screens ---------- */
@@ -2496,15 +2534,14 @@ label:has(+ input, + select, + textarea) {
 }
 
 /*
- * Phones: the logo, description and license line run the full content
- * width, with no cap short of its edge. Below them the contact group and the
- * Explore links sit side by side as two equal columns splitting the content
- * width, each starting with its label on the same top line, so the contact
- * group's dividers run the width of its half. The 16px gap keeps the contact
- * group's longest line, "Visits by appointment", on one line at 360px, where
- * each half is 152px. The bottom line's copyright, coordinates and Privacy
- * stack on the left edge, 24px apart, so the links' tap targets stay clear of
- * each other.
+ * Phones: the brand block runs the full content width, with no cap short of
+ * its edge. Below it the Explore links and the Office and Contact details
+ * sit side by side as two equal columns splitting the content width, each
+ * starting at its column's left edge with its label on the same top line.
+ * The 16px gap keeps the details' longest line, "Visits by appointment", on
+ * one line at 360px, where each column is 152px; the lines may wrap where a
+ * column is narrower. The bottom line's three items stack on the left edge
+ * without divider lines, 24px apart, so Privacy's tap target stays clear.
  */
 @media (max-width: 760px) {
 	.fv-footer-columns {
@@ -2515,31 +2552,32 @@ label:has(+ input, + select, + textarea) {
 
 	.fv-footer-brand {
 		grid-column: 1 / -1;
-	}
-
-	.fv-footer-brand > p {
 		max-width: none;
 	}
 
-	.fv-footer-base.is-layout-flex,
-	.fv-footer-end.is-layout-flex {
+	.fv-footer-explore,
+	.fv-footer-details {
+		justify-self: stretch;
+	}
+
+	.fv-footer-details {
+		white-space: normal;
+	}
+
+	.fv-footer-base {
 		flex-direction: column;
-		flex-wrap: nowrap;
 		align-items: flex-start;
-		justify-content: flex-start;
-	}
-
-	.fv-footer-base.is-layout-flex {
-		padding-block: var(--fv-s3);
 		gap: var(--fv-s3);
 	}
 
-	.fv-footer-end.is-layout-flex {
-		gap: var(--fv-s3);
+	.fv-footer-base > * + * {
+		margin-inline-start: 0;
+		padding-inline-start: 0;
+		border-inline-start: 0;
 	}
 }
 
-/* Below 360px wide the two columns stack into one: the contact group, then the Explore links. */
+/* Below 360px wide the two columns stack into one: Explore, then the Office and Contact details. */
 @media (max-width: 359px) {
 	.fv-footer-columns {
 		grid-template-columns: minmax(0, 1fr);
