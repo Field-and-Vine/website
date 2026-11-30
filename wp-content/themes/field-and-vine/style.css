@@ -67,10 +67,6 @@ body {
 	--fv-divider: var(--fv-rule-dark);
 }
 
-html {
-	scroll-padding-top: 112px;
-}
-
 body {
 	-webkit-font-smoothing: antialiased;
 	overflow-x: clip;
@@ -1758,14 +1754,25 @@ label:has(+ input, + select, + textarea) {
 
 /* ---------- Header ---------- */
 
-/* The header's height, for layouts that fit the first screen below it: one 80px row and its border, or two rows on phones. */
+/*
+ * The header's height, for layouts that fit the first screen below it: one
+ * 80px row and its border, the compact phone header's 60px row, or two rows on
+ * phones too narrow for one.
+ */
 :root {
 	--fv-header-height: 81px;
 }
 
-@media (max-width: 600px) {
+/* Compact phone header. */
+@media (min-width: 375px) and (max-width: 600px) {
 	:root {
-		--fv-header-height: 105px;
+		--fv-header-height: 61px;
+	}
+}
+
+@media (max-width: 374px) {
+	:root {
+		--fv-header-height: 105.5px;
 	}
 }
 
@@ -1919,7 +1926,11 @@ label:has(+ input, + select, + textarea) {
 	}
 }
 
-/* Wider than phones the logo is at least 200px; phones keep 192px, above their 170px minimum. */
+/*
+ * Wider than phones the logo is at least 200px. Phones show it at 193px, whose
+ * artwork is 171px wide, above their 170px minimum; the file's transparent
+ * padding makes up the rest.
+ */
 @media (max-width: 980px) {
 	.fv-logo img {
 		width: 200px !important;
@@ -1928,12 +1939,38 @@ label:has(+ input, + select, + textarea) {
 
 @media (max-width: 600px) {
 	.fv-logo img {
-		width: 192px !important;
+		width: 193px !important;
 	}
 }
 
-/* Phones: the logo and Menu on the first row, and Contact on the second, at the right. */
-@media (max-width: 600px) {
+/*
+ * Compact phone header. Phones from 375px: one 60px row that stays at the top
+ * while the page scrolls. The logo, Menu and Contact keep their full sizes:
+ * the logo's artwork starts on the page's left edge, its file's padding
+ * cancelled by negative margins, and Menu starts more than the logo's clear
+ * space (a quarter of its height, 8px) after the artwork. That needs 373px,
+ * so narrower phones keep two rows, below.
+ */
+@media (min-width: 375px) and (max-width: 600px) {
+	.fv-header-bar {
+		box-sizing: border-box;
+		height: 60px;
+		min-height: 0;
+		gap: 0;
+	}
+
+	.fv-header-bar > .fv-logo {
+		margin: 0 -6px 0 -10px;
+	}
+
+	/* 8px between Menu and Contact on the narrowest phones, growing to the wider screens' 20px as room allows. */
+	.fv-header-tools {
+		gap: clamp(var(--fv-s1), 100vw - 367px, 20px);
+	}
+}
+
+/* Phones narrower than 375px: the logo and Menu on the first row, and Contact on the second, at the right. */
+@media (max-width: 374px) {
 	.fv-header-bar {
 		flex-wrap: wrap !important;
 		row-gap: 0;
@@ -1960,9 +1997,24 @@ label:has(+ input, + select, + textarea) {
 		flex-basis: 100%;
 		height: 0;
 	}
+}
 
-	html {
-		scroll-padding-top: 148px;
+/*
+ * A link to part of a page and keyboard focus stop clear of the header: 112px
+ * from the top of the screen wider than phones, and 40px below the header on
+ * phones. Focus in the header and its open menu, which are always in view,
+ * never scrolls the page. Scroll padding on the page would scroll it for both,
+ * so the clearance is set on what's below the header instead.
+ */
+.wp-site-blocks > :not(.fv-header-part),
+.wp-site-blocks > :not(.fv-header-part) * {
+	scroll-margin-top: 112px;
+}
+
+@media (max-width: 600px) {
+	.wp-site-blocks > :not(.fv-header-part),
+	.wp-site-blocks > :not(.fv-header-part) * {
+		scroll-margin-top: calc(var(--fv-header-height) + var(--fv-s4));
 	}
 }
 
