@@ -47,7 +47,7 @@ function field_and_vine_site_detail_fields() {
 			'label'       => __( 'Directions link', 'field-and-vine' ),
 			'type'        => 'url',
 			'section'     => 'office',
-			'description' => __( 'Where the address\'s "Directions" link goes.', 'field-and-vine' ),
+			'description' => __( 'Where the Contact page\'s "Directions" link and the footer\'s address link go.', 'field-and-vine' ),
 		),
 		'phone'                    => array(
 			'label'       => __( 'Phone number', 'field-and-vine' ),
@@ -64,7 +64,7 @@ function field_and_vine_site_detail_fields() {
 			'label'       => __( 'Builder\'s license number', 'field-and-vine' ),
 			'type'        => 'text',
 			'section'     => 'office',
-			'description' => __( 'The number only; the footer adds "Michigan builder\'s license #".', 'field-and-vine' ),
+			'description' => __( 'The number only; the footer adds "Builder\'s license #".', 'field-and-vine' ),
 		),
 		'latitude'                 => array(
 			'label'       => __( 'Office latitude', 'field-and-vine' ),
@@ -82,7 +82,7 @@ function field_and_vine_site_detail_fields() {
 			'label'       => __( 'Coordinates directions link', 'field-and-vine' ),
 			'type'        => 'url',
 			'section'     => 'map',
-			'description' => __( 'Where the footer\'s map coordinates link goes.', 'field-and-vine' ),
+			'description' => __( 'The map link the structured data gives when the office has no directions link. The footer shows the coordinates as plain text.', 'field-and-vine' ),
 		),
 		'social_links'             => array(
 			'label'       => __( 'Social links', 'field-and-vine' ),

@@ -1,8 +1,9 @@
 <?php
 /**
  * The company's contact details as the design shows them: the phone number
- * and email address as links, the office address on two lines, the
- * directions and coordinates links, the license line and the copyright.
+ * and email address as links, the office address on two lines, on its own or
+ * as a link to directions, the directions link, the map coordinates, the
+ * license line and the copyright.
  *
  * They are built from the site plugin's Settings → Site details when each
  * page is shown, so the repository never carries them and a change there
@@ -25,8 +26,9 @@ function field_and_vine_site_link_keys() {
 		'phone_link'       => __( 'Phone number, as a link', 'field-and-vine' ),
 		'email_link'       => __( 'Email address, as a link', 'field-and-vine' ),
 		'address_lines'    => __( 'Office address, on two lines', 'field-and-vine' ),
+		'address_link'     => __( 'Office address, on two lines, linking to directions', 'field-and-vine' ),
 		'directions_link'  => __( 'Directions link', 'field-and-vine' ),
-		'coordinates_link' => __( 'Map coordinates, linking to directions', 'field-and-vine' ),
+		'coordinates'      => __( 'Map coordinates', 'field-and-vine' ),
 		'license_line'     => __( 'Builder\'s license line', 'field-and-vine' ),
 		'copyright'        => __( 'Copyright line with the current year', 'field-and-vine' ),
 	);
@@ -61,31 +63,47 @@ function field_and_vine_site_link( $key ) {
 			return field_and_vine_site_link_html( $details['email_url'], $details['email'] );
 
 		case 'address_lines':
-			$second = trim( implode( ', ', array_filter( array( $details['address_locality'], trim( $details['address_region'] . ' ' . $details['address_postal_code'] ) ), 'strlen' ) ) );
-			$lines  = array_filter( array( esc_html( $details['address_street'] ), esc_html( $second ) ), 'strlen' );
-			return implode( '<br>', $lines );
+			return field_and_vine_address_lines( $details );
+
+		case 'address_link':
+			$lines = field_and_vine_address_lines( $details );
+			if ( '' === $lines || '' === (string) $details['address_directions_url'] ) {
+				return $lines;
+			}
+			return sprintf(
+				'<a href="%1$s" rel="noopener">%2$s</a>',
+				esc_url( $details['address_directions_url'] ),
+				$lines
+			);
 
 		case 'directions_link':
 			return field_and_vine_site_link_html( $details['address_directions_url'], __( 'Directions', 'field-and-vine' ), true );
 
-		case 'coordinates_link':
-			if ( '' === $details['coordinates'] ) {
-				return '';
-			}
-			if ( '' === $details['coordinates_directions_url'] ) {
-				return esc_html( $details['coordinates'] );
-			}
-			return field_and_vine_site_link_html( $details['coordinates_directions_url'], $details['coordinates'], true );
+		case 'coordinates':
+			return esc_html( $details['coordinates'] );
 
 		case 'license_line':
 			if ( '' === $details['license_number'] ) {
 				return '';
 			}
 			/* translators: %s: the builder's license number. */
-			return esc_html( sprintf( __( 'Michigan builder\'s license #%s', 'field-and-vine' ), $details['license_number'] ) );
+			return esc_html( sprintf( __( 'Builder\'s license #%s', 'field-and-vine' ), $details['license_number'] ) );
 	}
 
 	return '';
+}
+
+/**
+ * The office address on two lines, the street and then the city, state and
+ * ZIP code, escaped and joined by a line break; empty when none is set.
+ *
+ * @param array $details Site details from field_and_vine_site_details().
+ * @return string
+ */
+function field_and_vine_address_lines( $details ) {
+	$second = trim( implode( ', ', array_filter( array( $details['address_locality'], trim( $details['address_region'] . ' ' . $details['address_postal_code'] ) ), 'strlen' ) ) );
+	$lines  = array_filter( array( esc_html( $details['address_street'] ), esc_html( $second ) ), 'strlen' );
+	return implode( '<br>', $lines );
 }
 
 /**
