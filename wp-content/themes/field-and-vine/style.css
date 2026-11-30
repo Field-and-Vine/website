@@ -67,10 +67,6 @@ body {
 	--fv-divider: var(--fv-rule-dark);
 }
 
-html {
-	scroll-padding-top: 112px;
-}
-
 body {
 	-webkit-font-smoothing: antialiased;
 	overflow-x: clip;
@@ -1959,16 +1955,18 @@ label:has(+ input, + select, + textarea) {
 }
 
 /*
- * On phones, a link to part of a page and keyboard focus stop 40px clear of
- * the header, while focus in the header and its open menu, which are always in
- * view, never scrolls the page. Scroll padding on the page would scroll it for
- * both, so the clearance is set on what's below the header instead.
+ * A link to part of a page and keyboard focus stop clear of the header: 112px
+ * from the top of the screen wider than phones, and 40px below the header on
+ * phones. Focus in the header and its open menu, which are always in view,
+ * never scrolls the page. Scroll padding on the page would scroll it for both,
+ * so the clearance is set on what's below the header instead.
  */
-@media (max-width: 600px) {
-	html {
-		scroll-padding-top: 0;
-	}
+.wp-site-blocks > :not(.fv-header-part),
+.wp-site-blocks > :not(.fv-header-part) * {
+	scroll-margin-top: 112px;
+}
 
+@media (max-width: 600px) {
 	.wp-site-blocks > :not(.fv-header-part),
 	.wp-site-blocks > :not(.fv-header-part) * {
 		scroll-margin-top: calc(var(--fv-header-height) + var(--fv-s4));
