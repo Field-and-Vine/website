@@ -7,7 +7,7 @@ Description: Block theme for field-vine.com. It carries the Screen Brand Standar
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Version: 0.13.0
+Version: 0.14.0
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: field-and-vine
@@ -1169,38 +1169,67 @@ label:has(+ input, + select, + textarea) {
  * rows of two by their own shape (inc/galleries.php): landscape photos in
  * landscape slots and portrait photos in portrait slots.
  */
+/*
+ * Each photo's slot is its figure: the figure takes the slot's shape from
+ * its width, and the photo, inside its button once assets/js/gallery.js
+ * runs, fills it exactly. The photo is out of the flow, so its height never
+ * depends on WordPress's rules for a cropped gallery's images (flex: 1 0 0%
+ * and height: 100%), which a browser can resolve to a photo taller than its
+ * slot, overlapping the row below, as Safari did on a phone held sideways.
+ * Every row is exactly as tall as its slots, at every width.
+ */
 .fv-photo {
 	position: relative;
+	width: 100% !important;
+	min-height: 0;
+	margin: 0;
+}
+
+.fv-photo > img,
+.fv-photo > .fv-photo-open,
+.fv-photo > .fv-photo-open > img {
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	width: 100% !important;
+	max-width: none !important;
+	height: 100% !important;
 	margin: 0;
 }
 
 .fv-photo img {
 	display: block;
-	width: 100%;
-	height: 100% !important;
 	object-fit: cover;
 	border-radius: var(--fv-radius);
 }
 
-.fv-slot-lead img {
+.fv-slot-lead {
 	aspect-ratio: 2 / 1;
 }
 
-.fv-slot-landscape img {
+.fv-slot-landscape {
 	aspect-ratio: 4 / 3;
 }
 
-.fv-slot-portrait img {
+.fv-slot-portrait {
 	aspect-ratio: 3 / 4;
 }
 
-.fv-slot-wide img {
+.fv-slot-wide {
 	aspect-ratio: 16 / 9;
 }
 
+/*
+ * The gallery's rows stack in one column. WordPress sets a gallery to wrap,
+ * and in a wrapping column each row's width is settled only after its
+ * height, so a browser can size a row for a width it doesn't end up with.
+ * One unwrapped column gives every row the gallery's full width first.
+ */
 .fv-gallery.wp-block-gallery {
 	display: flex !important;
 	flex-direction: column;
+	flex-wrap: nowrap !important;
+	align-items: stretch !important;
 	gap: var(--fv-s2) !important;
 	margin: 0;
 }
@@ -1216,7 +1245,7 @@ label:has(+ input, + select, + textarea) {
 }
 
 .fv-gallery.wp-block-gallery .fv-gallery-row > .wp-block-image {
-	width: auto !important;
+	width: 100% !important;
 	margin: 0 !important;
 }
 
@@ -1371,7 +1400,7 @@ label:has(+ input, + select, + textarea) {
 	margin-block-start: var(--fv-s4);
 }
 
-.fv-slot-story img {
+.fv-slot-story {
 	aspect-ratio: 3 / 2;
 }
 
@@ -1451,6 +1480,12 @@ label:has(+ input, + select, + textarea) {
 	font-size: var(--wp--preset--font-size--small);
 }
 
+/*
+ * The contact details, Call, Email and Office, each a label over its lines
+ * with a thin divider between them: on Contact beside the form, and in the
+ * footer, on charcoal, where the divider and label take their charcoal
+ * colors. Lines keep their natural spacing.
+ */
 .fv-contact-details {
 	display: flex;
 	flex-direction: column;
@@ -1458,7 +1493,7 @@ label:has(+ input, + select, + textarea) {
 
 .fv-detail {
 	padding: var(--fv-s2) 0;
-	border-top: 1px solid var(--fv-rule);
+	border-top: 1px solid var(--fv-divider);
 	margin: 0;
 }
 
@@ -1483,6 +1518,17 @@ label:has(+ input, + select, + textarea) {
 
 .fv-detail > p:not(.fv-detail-label) {
 	font-size: var(--wp--preset--font-size--small);
+}
+
+/*
+ * Each link is a 44px tap target: its padding makes up the height and an
+ * equal negative margin takes it back, so the area reaches around the text
+ * without adding space between the lines.
+ */
+.fv-detail a {
+	display: inline-block;
+	padding-block: calc((44px - 1lh) / 2);
+	margin-block: calc((1lh - 44px) / 2);
 }
 
 /* Neighborhood map, in a white frame with the card component's border. */
@@ -2081,20 +2127,6 @@ label:has(+ input, + select, + textarea) {
 }
 
 /*
- * Visit or call: the phone number and email address first, then the office,
- * "Visits by appointment" and Directions, each line 8px from the next, and
- * the two groups a step further apart.
- */
-.fv-footer-contact > .fv-footer-reach > * + *,
-.fv-footer-contact > .fv-footer-office > * + * {
-	margin-block-start: var(--fv-s1);
-}
-
-.fv-footer-contact > .fv-footer-office {
-	margin-block-start: var(--fv-s2);
-}
-
-/*
  * The logo's file keeps clear space around its artwork: at 175px wide, 12.5px
  * at the left and 10.9px at the top. Negative margins cancel it, so the
  * artwork lines up with the text below it and the tops of the column headings.
@@ -2130,12 +2162,24 @@ label:has(+ input, + select, + textarea) {
 	margin-bottom: var(--fv-s2);
 }
 
+/* The Explore links: one list, each line 24px from the next, so each link's 44px tap target stays clear of its neighbors'. */
 .fv-footer-links {
 	list-style: none;
 	margin: 0;
 	padding: 0;
 	display: grid;
-	gap: 8px;
+	gap: var(--fv-s3);
+}
+
+/*
+ * Every footer link but the logo is a 44px tap target at every width. Its
+ * padding makes up the height and an equal negative margin takes it back,
+ * so the area reaches around the text without moving any line.
+ */
+.fv-footer a:not(.fv-footer-logo a) {
+	display: inline-block;
+	padding-block: calc((44px - 1lh) / 2);
+	margin-block: calc((1lh - 44px) / 2);
 }
 
 .fv-footer-base {
@@ -2144,7 +2188,7 @@ label:has(+ input, + select, + textarea) {
 	font-size: var(--wp--preset--font-size--small);
 }
 
-/* Wider than phones, the bottom row uses the columns above it: the copyright under the brand, the coordinates under Visit or call, and Privacy with any social links under Explore. */
+/* Wider than phones, the bottom row uses the columns above it: the copyright under the brand, the coordinates under the contact group, and Privacy with any social links under Explore. */
 @media (min-width: 761px) {
 	.fv-footer-base.is-layout-flex {
 		display: grid;
@@ -2301,10 +2345,6 @@ label:has(+ input, + select, + textarea) {
 		padding: var(--fv-s4) var(--fv-s3);
 	}
 
-	.fv-footer-columns {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
 	.fv-opening-panel {
 		padding-block: var(--fv-s3);
 	}
@@ -2408,7 +2448,7 @@ label:has(+ input, + select, + textarea) {
 		aspect-ratio: 4 / 3;
 	}
 
-	.fv-slot-lead img {
+	.fv-slot-lead {
 		aspect-ratio: 4 / 3;
 	}
 
@@ -2453,82 +2493,50 @@ label:has(+ input, + select, + textarea) {
 	.fv-section.has-warm-ivory-background-color > .is-style-fv-arrow {
 		margin-block-start: var(--fv-s2);
 	}
-
-	/* The footer's six page links in two columns. */
-	.fv-footer-links {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		column-gap: var(--fv-s3);
-	}
 }
 
-/* Phones and tablets: each footer link is a 44px tap target. */
+/*
+ * Phones and tablets: the logo, description and license line run the full
+ * width. Below them the contact group and the Explore links sit side by side,
+ * each column starting with its label on the same top line. The contact
+ * group's column takes the width of its longest line, so no line wraps, and
+ * the Explore links take the rest. The bottom line's copyright, coordinates
+ * and Privacy stack on the left edge, 24px apart, so the links' tap targets
+ * stay clear of each other.
+ */
 @media (max-width: 760px) {
-	.fv-footer a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
+	.fv-footer-columns {
+		grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+		column-gap: var(--fv-s4);
+		row-gap: var(--fv-s4);
 	}
 
-	.fv-footer-logo a {
-		display: block;
-	}
-
-	/*
-	 * Visit or call runs in two columns, the phone and email on the left and
-	 * the office, "Visits by appointment" and Directions on the right, and the
-	 * Explore links run in the same two columns below it, so both share their
-	 * column edges. Both columns of Visit or call start on the same top line.
-	 * Every line in them is 24px from the next, one step, which also keeps
-	 * each link's 44px tap target clear of its neighbors': a link's target
-	 * reaches 10px above and below its line without moving it.
-	 */
-	.fv-footer-contact,
-	.fv-footer-links {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		column-gap: var(--fv-s3);
-		align-items: start;
-	}
-
-	.fv-footer-contact > .fv-footer-heading {
+	.fv-footer-brand {
 		grid-column: 1 / -1;
 	}
 
-	.fv-footer-contact > .fv-footer-reach {
-		grid-column: 1;
+	.fv-footer-base.is-layout-flex,
+	.fv-footer-end.is-layout-flex {
+		flex-direction: column;
+		flex-wrap: nowrap;
+		align-items: flex-start;
+		justify-content: flex-start;
 	}
 
-	.fv-footer-contact > .fv-footer-office {
-		grid-column: 2;
-		margin-block-start: 0;
+	.fv-footer-base.is-layout-flex {
+		padding-block: var(--fv-s3);
+		gap: var(--fv-s3);
 	}
 
-	.fv-footer-contact > .fv-footer-reach > * + *,
-	.fv-footer-contact > .fv-footer-office > * + * {
-		margin-block-start: var(--fv-s3);
+	.fv-footer-end.is-layout-flex {
+		gap: var(--fv-s3);
 	}
+}
 
-	.fv-footer-links {
-		grid-template-rows: repeat(3, auto);
-		grid-auto-flow: column;
-		row-gap: var(--fv-s3);
-	}
-
-	.fv-footer-heading.wp-block-heading {
-		margin-bottom: var(--fv-s2);
-	}
-
-	.fv-footer-contact a,
-	.fv-footer-links a {
-		display: inline-block;
-		min-height: 0;
-		padding-block: calc((44px - 1lh) / 2);
-		margin-block: calc((1lh - 44px) / 2);
-	}
-
-	.fv-footer-base {
-		padding-block: var(--fv-s2);
-		row-gap: 0;
+/* Below 360px wide the two columns stack into one: the contact group, then the Explore links. */
+@media (max-width: 359px) {
+	.fv-footer-columns {
+		grid-template-columns: minmax(0, 1fr);
 	}
 }
 

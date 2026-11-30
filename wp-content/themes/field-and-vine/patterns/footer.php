@@ -5,7 +5,7 @@
  * Categories: footer
  * Block Types: core/template-part/footer
  * Inserter: no
- * Description: The charcoal footer in four parts: the logo, description and license line; the phone and email, then the office, visits by appointment and directions; links to each menu page; and the copyright, map coordinates, social links and Privacy. Contact details come from Settings → Site details.
+ * Description: The charcoal footer in four parts: the logo, description and license line; the contact group, set as the Contact page's details are, with Call, Email and Office; links to each menu page; and the copyright, map coordinates, social links and Privacy. Contact details come from Settings → Site details.
  *
  * @package Field_And_Vine
  */
@@ -41,16 +41,24 @@ $field_and_vine_links = array(
 		</div>
 		<!-- /wp:group -->
 
-		<!-- wp:group {"className":"fv-footer-contact","layout":{"type":"flow"}} -->
-		<div class="wp-block-group fv-footer-contact">
-			<!-- wp:heading {"level":2,"className":"fv-footer-heading"} -->
-			<h2 class="wp-block-heading fv-footer-heading"><?php esc_html_e( 'Visit or call', 'field-and-vine' ); ?></h2>
-			<!-- /wp:heading -->
+		<!-- wp:group {"className":"fv-contact-details fv-footer-contact","layout":{"type":"default"}} -->
+		<div class="wp-block-group fv-contact-details fv-footer-contact">
+			<!-- wp:group {"className":"fv-detail","layout":{"type":"default"}} -->
+			<div class="wp-block-group fv-detail">
+				<!-- wp:paragraph {"className":"fv-detail-label"} -->
+				<p class="fv-detail-label"><?php esc_html_e( 'Call', 'field-and-vine' ); ?></p>
+				<!-- /wp:paragraph -->
 
-			<!-- wp:group {"className":"fv-footer-reach","layout":{"type":"flow"}} -->
-			<div class="wp-block-group fv-footer-reach">
 				<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"field-and-vine/site-links","args":{"key":"phone_link"}}}}} -->
 				<p></p>
+				<!-- /wp:paragraph -->
+			</div>
+			<!-- /wp:group -->
+
+			<!-- wp:group {"className":"fv-detail","layout":{"type":"default"}} -->
+			<div class="wp-block-group fv-detail">
+				<!-- wp:paragraph {"className":"fv-detail-label"} -->
+				<p class="fv-detail-label"><?php esc_html_e( 'Email', 'field-and-vine' ); ?></p>
 				<!-- /wp:paragraph -->
 
 				<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"field-and-vine/site-links","args":{"key":"email_link"}}}}} -->
@@ -59,8 +67,12 @@ $field_and_vine_links = array(
 			</div>
 			<!-- /wp:group -->
 
-			<!-- wp:group {"className":"fv-footer-office","layout":{"type":"flow"}} -->
-			<div class="wp-block-group fv-footer-office">
+			<!-- wp:group {"className":"fv-detail","layout":{"type":"default"}} -->
+			<div class="wp-block-group fv-detail">
+				<!-- wp:paragraph {"className":"fv-detail-label"} -->
+				<p class="fv-detail-label"><?php esc_html_e( 'Office', 'field-and-vine' ); ?></p>
+				<!-- /wp:paragraph -->
+
 				<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"field-and-vine/site-links","args":{"key":"address_lines"}}}}} -->
 				<p></p>
 				<!-- /wp:paragraph -->
