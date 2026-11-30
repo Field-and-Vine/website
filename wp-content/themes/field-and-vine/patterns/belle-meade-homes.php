@@ -3,7 +3,7 @@
  * Title: Homes in Belle Meade
  * Slug: field-and-vine/belle-meade-homes
  * Categories: field-and-vine-galleries
- * Description: The Projects whose Setting names Belle Meade, in Order, and a line that we build any of its floor plans.
+ * Description: The Projects whose Setting names Belle Meade, in Order, as a card gallery on one three-column grid: a large card beside two stacked cards, then rows of three alternating with the same group set the other way round, and rows of two at the end. A line that we build any of its floor plans follows.
  *
  * @package Field_And_Vine
  */
@@ -30,7 +30,7 @@ defined( 'ABSPATH' ) || exit;
 
 <!-- wp:query {"queryId":6,"query":{"perPage":100,"pages":0,"offset":0,"postType":"fv_project","order":"asc","orderBy":"menu_order","author":"","search":"","exclude":[],"sticky":"","inherit":false,"fvSetting":"Belle Meade"},"className":"fv-query-grid"} -->
 <div class="wp-block-query fv-query-grid">
-<!-- wp:post-template {"className":"fv-cards"} -->
+<!-- wp:post-template {"className":"fv-cards fv-card-gallery"} -->
 
 <!-- wp:group {"className":"is-style-fv-card","layout":{"type":"default"}} -->
 <div class="wp-block-group is-style-fv-card">
