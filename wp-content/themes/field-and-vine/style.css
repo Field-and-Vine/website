@@ -7,7 +7,7 @@ Description: Block theme for field-vine.com. It carries the Screen Brand Standar
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Version: 0.12.0
+Version: 0.13.0
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: field-and-vine
@@ -52,12 +52,14 @@ Text Domain: field-and-vine
 }
 
 /*
- * The header's side margins: about 4.5% of the screen on desktop, and never
- * less than the page's side margin. On desktop Home's opening panel starts at
- * the same edge, so it lines up with the logo.
+ * The content's edge: where the content, up to 1200px wide, starts inside the
+ * page's side margins, measured from the side of the full-width element that
+ * uses it. The header's logo and Contact button and Home's opening panel sit
+ * on it, so they share one left edge with every section. It is set on the
+ * body, where WordPress sets the content width and side margins it uses.
  */
 body {
-	--fv-edge: max(var(--wp--style--root--padding-left), 4.5vw);
+	--fv-content-edge: max(var(--wp--style--root--padding-left), calc((100% - var(--wp--style--global--content-size)) / 2));
 }
 
 .has-charcoal-background-color {
@@ -528,6 +530,15 @@ label:has(+ input, + select, + textarea) {
 	margin: 0;
 }
 
+/*
+ * A text card, such as commercial work shown in text only, takes the height
+ * its row's photo cards set, and its text, shorter than they are, centers
+ * vertically in it.
+ */
+.fv-text-card > .fv-card-body {
+	justify-content: center;
+}
+
 /* The card's title link covers the card, so the whole card is one link. */
 .is-style-fv-card :is(.wp-block-heading, .wp-block-post-title) a::after {
 	content: "";
@@ -699,9 +710,9 @@ label:has(+ input, + select, + textarea) {
 /*
  * Section header: the numbered label and the heading on the left and the
  * short line, when there is one, on the right, lined up at the bottom, with a
- * thin divider below the row. A long heading wraps within its column rather
- * than pushing the line below it. On tablets and phones the line stacks
- * below the heading.
+ * thin divider between the row and the content below it. A long heading
+ * wraps within its column rather than pushing the line below it. On tablets
+ * and phones the line stacks below the heading.
  */
 .fv-head {
 	display: grid;
@@ -713,9 +724,11 @@ label:has(+ input, + select, + textarea) {
 	margin-block: 0 var(--fv-s3);
 }
 
-/* A section that is its header alone, such as Contact's "Where we build", ends at its divider, so the section's own spacing follows it. */
+/* A header with nothing below it, such as Contact's "Where we build", draws no divider, and the section's own spacing follows it. */
 .fv-head:last-child {
 	margin-block-end: 0;
+	padding-bottom: 0;
+	border-bottom: 0;
 }
 
 .fv-head > *,
@@ -789,7 +802,9 @@ label:has(+ input, + select, + textarea) {
 /*
  * Listing rows: one card to a row, its image down the left side and its text
  * on the right, with the "Nothing listed that fits?" text card as the last
- * row. On tablets and phones the image stacks above the text.
+ * row. Text shorter than the image centers vertically beside it; when the
+ * text is taller, the image starts at the top of the row. On tablets and
+ * phones the image stacks above the text.
  */
 .fv-listings {
 	display: grid;
@@ -817,6 +832,7 @@ label:has(+ input, + select, + textarea) {
 	.fv-listings .is-style-fv-card > .fv-card-body {
 		grid-column: 2;
 		grid-row: 1;
+		align-self: center;
 	}
 }
 
@@ -1026,7 +1042,9 @@ label:has(+ input, + select, + textarea) {
 /*
  * Numbered stages on charcoal, one to a row: the number and title together in
  * a left column about a third of the content width, and the paragraph to the
- * right, at most 640px wide. Up to tablets the paragraph sits below the title.
+ * right, at most 640px wide, with a divider between stages. The section
+ * header's divider is the only line above the first stage, which starts the
+ * usual 24px below it. Up to tablets the paragraph sits below the title.
  */
 .fv-stages {
 	display: grid;
@@ -1041,6 +1059,11 @@ label:has(+ input, + select, + textarea) {
 	padding: var(--fv-s3) 0;
 	border-top: 1px solid var(--fv-rule-dark);
 	margin: 0;
+}
+
+.fv-stage:first-child {
+	padding-top: 0;
+	border-top: 0;
 }
 
 .fv-stage > * {
@@ -1462,12 +1485,12 @@ label:has(+ input, + select, + textarea) {
 	font-size: var(--wp--preset--font-size--small);
 }
 
-/* Neighborhood map. */
+/* Neighborhood map, in a white frame with the card component's border. */
 .fv-map {
 	box-sizing: border-box;
 	margin-block: 0;
 	background: var(--fv-white);
-	border: 1px solid var(--fv-rule);
+	border: 1px solid var(--wp--custom--card-border);
 	border-radius: var(--fv-radius);
 	padding: var(--fv-s2);
 }
@@ -1546,8 +1569,6 @@ label:has(+ input, + select, + textarea) {
 }
 
 .fv-opening {
-	/* Where the content grid starts, which the panel's text follows on tablets and phones. */
-	--fv-grid-left: max(var(--wp--style--root--padding-left), calc((100% - var(--wp--style--global--content-size)) / 2));
 	position: relative;
 	display: grid;
 	align-items: center;
@@ -1582,11 +1603,11 @@ label:has(+ input, + select, + textarea) {
 }
 
 /*
- * On desktop the panel sits over the photo's left side, starting at the
- * header's edge so it lines up with the logo, about 44% of the photo's width,
- * with 30px inside it. It is at least tall enough to cover about a fifth of
- * the photo (0.2 / 0.44 of the first screen's opening), with its text
- * centered in it.
+ * On desktop the panel sits over the photo's left side, its left edge on the
+ * content's edge, in line with the logo and the sections below, about 44% of
+ * the photo's width, with 30px inside it. It is at least tall enough to cover
+ * about a fifth of the photo (0.2 / 0.44 of the first screen's opening), with
+ * its text centered in it.
  */
 .fv-opening-panel {
 	position: relative;
@@ -1597,7 +1618,7 @@ label:has(+ input, + select, + textarea) {
 	justify-content: center;
 	width: 44%;
 	min-height: calc((100svh - var(--fv-header-height) - var(--wp-admin--admin-bar--height, 0px) - var(--fv-strip-height)) * 0.4545);
-	margin: 0 0 0 var(--fv-edge) !important;
+	margin: 0 0 0 var(--fv-content-edge) !important;
 	background: var(--fv-ivory);
 	padding: 30px;
 	border-radius: var(--fv-radius);
@@ -1636,7 +1657,7 @@ label:has(+ input, + select, + textarea) {
 		width: 100%;
 		min-height: 0;
 		margin: 0 !important;
-		padding: var(--fv-s4) var(--fv-grid-left);
+		padding: var(--fv-s4) var(--fv-content-edge);
 		border-radius: 0;
 	}
 }
@@ -1669,21 +1690,18 @@ label:has(+ input, + select, + textarea) {
 }
 
 /*
- * On desktop the strip runs the full width of the screen in three equal
- * columns, each link's text starting the header's edge in from its column's
- * left side, with its arrow 14px after the label. Each column is one link.
+ * On desktop the strip's charcoal band runs the full width of the screen, and
+ * its three links sit on the content grid's three columns, with the card
+ * grids' 24px gap, so each link's text starts on its column's left edge, the
+ * first on the content's edge. Each link's panel reaches halfway into the gaps
+ * on either side, so neighboring panels meet in the middle of the gap, where
+ * the divider between them sits, and the whole panel is the link. Its arrow
+ * follows its title 8px later, as an arrow link's does.
  */
-.fv-strip.has-global-padding {
-	padding-inline: 0;
-}
-
-.fv-strip > .fv-strip-items {
-	max-width: none;
-}
-
 .fv-strip-items {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
+	column-gap: var(--fv-s3);
 	min-height: var(--fv-strip-height);
 }
 
@@ -1692,9 +1710,9 @@ label:has(+ input, + select, + textarea) {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	align-content: end;
-	padding: var(--fv-s3) var(--fv-s3) var(--fv-s3) var(--fv-edge);
+	padding: var(--fv-s3) calc(var(--fv-s3) / 2);
 	border-right: 1px solid var(--fv-rule-dark);
-	margin: 0;
+	margin: 0 calc(var(--fv-s3) / -2);
 }
 
 .fv-strip-item:last-child {
@@ -1734,7 +1752,7 @@ label:has(+ input, + select, + textarea) {
 .fv-strip-link::after {
 	content: "→";
 	content: "→" / "";
-	margin-left: 14px;
+	margin-left: var(--fv-s1);
 	color: var(--fv-light-bronze);
 	font-size: 18px;
 }
@@ -1789,14 +1807,19 @@ label:has(+ input, + select, + textarea) {
 	}
 }
 
-/* The header spans the screen with the header's edge on each side, so the logo and the Contact button sit the same distance from the sides. */
+/*
+ * The header's border runs the full width of the screen, and its row sits on
+ * the content's edges: the logo's artwork starts on the content's left edge
+ * and the Contact button ends on its right edge, in line with the sections
+ * below and, on Home, the opening panel.
+ */
 .fv-header {
 	border-bottom: 1px solid var(--fv-rule);
 }
 
 .fv-header.has-global-padding {
-	padding-left: var(--fv-edge);
-	padding-right: var(--fv-edge);
+	padding-left: var(--fv-content-edge);
+	padding-right: var(--fv-content-edge);
 }
 
 .fv-header > .fv-header-bar {
@@ -1885,7 +1908,7 @@ label:has(+ input, + select, + textarea) {
 
 /* The open menu appears in place, without sliding or fading in. */
 .fv-menu .wp-block-navigation__responsive-container.is-menu-open {
-	padding: var(--fv-s3) var(--fv-edge) var(--fv-s4);
+	padding: var(--fv-s3) var(--wp--style--root--padding-right) var(--fv-s4) var(--wp--style--root--padding-left);
 	animation: none;
 }
 
@@ -1940,6 +1963,23 @@ label:has(+ input, + select, + textarea) {
 @media (max-width: 600px) {
 	.fv-logo img {
 		width: 193px !important;
+	}
+}
+
+/*
+ * The logo's file keeps clear space around its artwork, 5.33% of its width at
+ * the left. Wider than phones a negative margin cancels it, so the artwork
+ * starts on the content's edge; the compact phone header cancels it below.
+ */
+@media (min-width: 601px) {
+	.fv-header-bar > .fv-logo {
+		margin-left: -12px;
+	}
+}
+
+@media (min-width: 601px) and (max-width: 980px) {
+	.fv-header-bar > .fv-logo {
+		margin-left: -10.66px;
 	}
 }
 
@@ -2045,8 +2085,18 @@ label:has(+ input, + select, + textarea) {
 	margin-block: 0;
 }
 
-.fv-footer-columns > .fv-footer-contact > * + * {
-	margin-block-start: 8px;
+/*
+ * Visit or call: the phone number and email address first, then the office,
+ * "Visits by appointment" and Directions, each line 8px from the next, and
+ * the two groups a step further apart.
+ */
+.fv-footer-contact > .fv-footer-reach > * + *,
+.fv-footer-contact > .fv-footer-office > * + * {
+	margin-block-start: var(--fv-s1);
+}
+
+.fv-footer-contact > .fv-footer-office {
+	margin-block-start: var(--fv-s2);
 }
 
 /*
@@ -2271,10 +2321,6 @@ label:has(+ input, + select, + textarea) {
 		--fv-strip-height: 134px;
 	}
 
-	.fv-strip.has-global-padding {
-		padding-inline: var(--wp--style--root--padding-left) var(--wp--style--root--padding-right);
-	}
-
 	.fv-strip-items {
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -2284,6 +2330,7 @@ label:has(+ input, + select, + textarea) {
 		align-items: center;
 		min-height: 44px;
 		padding: 4px 0;
+		margin: 0;
 		border-right: 0;
 		border-bottom: 1px solid var(--fv-rule-dark);
 	}
@@ -2419,7 +2466,7 @@ label:has(+ input, + select, + textarea) {
 	}
 }
 
-/* Phones and tablets: each footer link is a 44px tap target, with the space between links taken up by the targets themselves. */
+/* Phones and tablets: each footer link is a 44px tap target. */
 @media (max-width: 760px) {
 	.fv-footer a {
 		display: inline-flex;
@@ -2431,38 +2478,57 @@ label:has(+ input, + select, + textarea) {
 		display: block;
 	}
 
-	.fv-footer-links {
-		row-gap: 0;
-	}
-
-	.fv-footer-heading.wp-block-heading {
-		margin-bottom: var(--fv-s1);
-	}
-
 	/*
-	 * Visit or call in two groups: the address, "Visits by appointment" and
-	 * Directions 8px apart, then the phone number and email address, each a
-	 * 44px row. Directions' 44px target reaches into the space around it
-	 * without moving the lines, and the groups sit 32px apart between their
-	 * lines of text.
+	 * Visit or call runs in two columns, the phone and email on the left and
+	 * the office, "Visits by appointment" and Directions on the right, and the
+	 * Explore links run in the same two columns below it, so both share their
+	 * column edges. Both columns of Visit or call start on the same top line.
+	 * Every line in them is 24px from the next, one step, which also keeps
+	 * each link's 44px tap target clear of its neighbors': a link's target
+	 * reaches 10px above and below its line without moving it.
 	 */
-	.fv-footer-columns > .fv-footer-contact > p:has(> a) {
+	.fv-footer-contact,
+	.fv-footer-links {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: var(--fv-s3);
+		align-items: start;
+	}
+
+	.fv-footer-contact > .fv-footer-heading {
+		grid-column: 1 / -1;
+	}
+
+	.fv-footer-contact > .fv-footer-reach {
+		grid-column: 1;
+	}
+
+	.fv-footer-contact > .fv-footer-office {
+		grid-column: 2;
 		margin-block-start: 0;
 	}
 
-	.fv-footer-contact > p:has(> a:not([href^="tel:"]):not([href^="mailto:"])) {
-		margin-block-start: 8px;
+	.fv-footer-contact > .fv-footer-reach > * + *,
+	.fv-footer-contact > .fv-footer-office > * + * {
+		margin-block-start: var(--fv-s3);
 	}
 
-	.fv-footer-contact > p:has(> a:not([href^="tel:"]):not([href^="mailto:"])) > a {
+	.fv-footer-links {
+		grid-template-rows: repeat(3, auto);
+		grid-auto-flow: column;
+		row-gap: var(--fv-s3);
+	}
+
+	.fv-footer-heading.wp-block-heading {
+		margin-bottom: var(--fv-s2);
+	}
+
+	.fv-footer-contact a,
+	.fv-footer-links a {
 		display: inline-block;
 		min-height: 0;
 		padding-block: calc((44px - 1lh) / 2);
 		margin-block: calc((1lh - 44px) / 2);
-	}
-
-	.fv-footer-contact > p:not(:has(> a[href^="tel:"], > a[href^="mailto:"])) + p:has(> a[href^="tel:"], > a[href^="mailto:"]) {
-		margin-block-start: calc(32px - (44px - 1lh) / 2);
 	}
 
 	.fv-footer-base {
@@ -2578,6 +2644,94 @@ html:has(.fv-viewer[open]) {
 .fv-viewer-button:hover {
 	background: var(--fv-charcoal);
 	color: var(--fv-ivory);
+}
+
+/*
+ * On a phone turned sideways, a screen wider than tall and at most 500px
+ * tall, the photo takes the whole screen, and the count and Close overlay it
+ * along its top edge and Previous and Next along its bottom edge, 16px in
+ * from the sides of the screen. Each sits on its own ivory ground, so its
+ * charcoal text reads at 8.5:1 whatever the photo behind it, and the buttons
+ * keep their 44px height. A focused button's outline sits between two thin
+ * ivory rings, so it shows against any photo. A caption, such as "Concept
+ * plan", sits in the middle of the top edge. The bars let taps and swipes
+ * between their controls through to the photo. In portrait and on wider
+ * screens the larger view stays as it is above.
+ */
+@media (orientation: landscape) and (max-height: 500px) {
+	.fv-viewer {
+		padding: 0;
+	}
+
+	.fv-viewer[open] {
+		display: block;
+	}
+
+	.fv-viewer-photo {
+		position: absolute;
+		inset: 0;
+	}
+
+	.fv-viewer-photo img,
+	.fv-viewer-photo:has(.fv-viewer-caption:not([hidden])) img {
+		max-width: 100%;
+		max-height: 100%;
+	}
+
+	.fv-viewer-bar,
+	.fv-viewer-nav {
+		position: absolute;
+		left: 0;
+		right: 0;
+		z-index: 1;
+		box-sizing: border-box;
+		padding-inline: max(var(--fv-s2), env(safe-area-inset-left)) max(var(--fv-s2), env(safe-area-inset-right));
+		pointer-events: none;
+	}
+
+	.fv-viewer-bar {
+		top: 0;
+		padding-block-start: max(var(--fv-s2), env(safe-area-inset-top));
+	}
+
+	.fv-viewer-nav {
+		bottom: 0;
+		padding-block-end: max(var(--fv-s2), env(safe-area-inset-bottom));
+	}
+
+	.fv-viewer-bar > *,
+	.fv-viewer-nav > * {
+		pointer-events: auto;
+	}
+
+	.fv-viewer-count,
+	.fv-viewer-caption {
+		padding: 4px 12px;
+		border-radius: var(--fv-radius);
+		background: var(--fv-ivory);
+		line-height: 1.6;
+	}
+
+	.fv-viewer-caption {
+		position: absolute;
+		top: max(var(--fv-s2), env(safe-area-inset-top));
+		left: 50%;
+		z-index: 1;
+		max-width: calc(100% - 320px);
+		transform: translateX(-50%);
+	}
+
+	.fv-viewer-button {
+		background: var(--fv-ivory);
+	}
+
+	.fv-viewer-button:hover {
+		background: var(--fv-charcoal);
+	}
+
+	.fv-viewer .fv-viewer-button:focus-visible {
+		box-shadow: 0 0 0 5px var(--fv-ivory);
+	}
 }
 
 /* ---------- Reduced motion ---------- */
