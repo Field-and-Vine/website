@@ -3,7 +3,7 @@
  * Title: Numbered cards on warm ivory
  * Slug: field-and-vine/numbered-cards
  * Categories: field-and-vine-cards
- * Description: A warm ivory band of three numbered cards, with a link to more.
+ * Description: A warm ivory band of numbered cards, in rows of at most three with every row full, and a link to more.
  *
  * @package Field_And_Vine
  */

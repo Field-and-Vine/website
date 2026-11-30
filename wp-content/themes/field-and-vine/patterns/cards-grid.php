@@ -3,7 +3,7 @@
  * Title: Cards: three-column grid
  * Slug: field-and-vine/cards-grid
  * Categories: field-and-vine-cards
- * Description: A three-column grid of cards, each with a photo, a label, a title and a line.
+ * Description: A three-column grid of cards, each with a photo, a label, a title and a line, with every row full.
  *
  * @package Field_And_Vine
  */

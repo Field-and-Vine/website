@@ -7,7 +7,7 @@ Description: Block theme for field-vine.com. It carries the Screen Brand Standar
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Version: 0.10.0
+Version: 0.11.0
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: field-and-vine
@@ -717,6 +717,11 @@ label:has(+ input, + select, + textarea) {
 	margin-block: 0 var(--fv-s3);
 }
 
+/* A section that is its header alone, such as Contact's "Where we build", ends at its divider, so the section's own spacing follows it. */
+.fv-head:last-child {
+	margin-block-end: 0;
+}
+
 .fv-head > *,
 .fv-head-title > * {
 	margin-block: 0;
@@ -1078,6 +1083,46 @@ label:has(+ input, + select, + textarea) {
 .fv-split img {
 	display: block;
 	width: 100%;
+}
+
+/*
+ * A split that opens a page, with the page's main heading in its text, such
+ * as Belle Meade's opening, sets its photo across two of the three columns
+ * of the content grid and its text in the third, the columns and 24px gap
+ * the card grids below it use, so the photo lines up with a gallery's large
+ * card. The text keeps the split's usual 56px from the photo by starting
+ * 32px into its column. The photo keeps its 3:2 frame and the split's
+ * alignment. Where the content grid leaves three columns, at 900px and
+ * narrower, the photo stacks above the text.
+ */
+@media (min-width: 901px) {
+	.fv-content > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		column-gap: var(--fv-s3);
+	}
+
+	.fv-content > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1) > .wp-block-image {
+		grid-column: span 2;
+	}
+
+	.fv-content > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1) > .fv-split-text {
+		padding-inline-start: calc(var(--fv-s5) - var(--fv-s3));
+	}
+
+	.fv-content > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1).fv-split-flip > .fv-split-text {
+		padding-inline: 0 calc(var(--fv-s5) - var(--fv-s3));
+	}
+}
+
+@media (max-width: 900px) {
+	.fv-content > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1) {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--fv-s4);
+	}
+
+	.fv-content > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1).fv-split-flip > .wp-block-image {
+		order: -1;
+	}
 }
 
 .fv-split-text,
@@ -2042,16 +2087,54 @@ label:has(+ input, + select, + textarea) {
 
 /* ---------- Narrower screens ---------- */
 
-/* A grid of exactly four, such as About's values, sits four across where they fit and two by two below that, never three and one. */
-@media (min-width: 601px) {
-	.fv-grid-3:has(> :nth-child(4):last-child) {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+/*
+ * Full rows in a three-column card grid, such as a band of numbered cards
+ * (fv-grid-3), a Query Loop's plain card grid and a card set
+ * (inc/card-rows.php). Rows hold at most three cards, every row is full, and
+ * leftover cards are set as the gallery's leftover rule sets them: the last
+ * two run two to a row, or the last four when one card would be left alone,
+ * so four cards, such as About's values, run two to a row. The grid has six
+ * tracks, so a card takes two and a card in a row of two three. On tablets
+ * the cards run two to a row, and a last card that would be alone takes the
+ * whole row; on phones, one column.
+ */
+@media (min-width: 901px) {
+	.fv-grid-3:not(:has(> .fv-quote)),
+	:not(.fv-card-set, .fv-listings) > .wp-block-query:not(.fv-query-feature) > .fv-cards:not(.fv-card-gallery),
+	.fv-card-set {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+
+	.fv-grid-3:not(:has(> .fv-quote)) > *,
+	:not(.fv-card-set, .fv-listings) > .wp-block-query:not(.fv-query-feature) > .fv-cards:not(.fv-card-gallery) > *,
+	.fv-card-set > *,
+	.fv-card-set .fv-cards > li {
+		grid-column: span 2;
+	}
+
+	.fv-grid-3:not(:has(> .fv-quote)):has(> :last-child:nth-child(3n + 2)) > :nth-last-child(-n + 2),
+	.fv-grid-3:not(:has(> .fv-quote)):has(> :last-child:nth-child(3n + 1)) > :nth-last-child(-n + 4),
+	:not(.fv-card-set, .fv-listings) > .wp-block-query:not(.fv-query-feature) > .fv-cards:not(.fv-card-gallery):has(> :last-child:nth-child(3n + 2)) > :nth-last-child(-n + 2),
+	:not(.fv-card-set, .fv-listings) > .wp-block-query:not(.fv-query-feature) > .fv-cards:not(.fv-card-gallery):has(> :last-child:nth-child(3n + 1)) > :nth-last-child(-n + 4),
+	.fv-card-set > .fv-card-half,
+	.fv-card-set .fv-cards > li.fv-card-half {
+		grid-column: span 3;
 	}
 }
 
-@media (min-width: 1100px) {
-	.fv-grid-3:has(> :nth-child(4):last-child) {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+@media (min-width: 601px) and (max-width: 900px) {
+	.fv-grid-3:not(:has(> .fv-quote)):has(> :last-child:nth-child(odd)) > :last-child,
+	:not(.fv-card-set, .fv-listings) > .wp-block-query:not(.fv-query-feature) > .fv-cards:not(.fv-card-gallery):has(> :last-child:nth-child(odd)) > :last-child,
+	.fv-card-set > .fv-card-full-tablet,
+	.fv-card-set .fv-cards > li.fv-card-full-tablet {
+		grid-column: 1 / -1;
+	}
+
+	/* A photo card across the row keeps a wide photo, as the gallery's does. */
+	.fv-grid-3:not(:has(> .fv-quote)):has(> :last-child:nth-child(odd)) > :last-child :is(.wp-block-post-featured-image, .wp-block-image) img,
+	:not(.fv-card-set, .fv-listings) > .wp-block-query:not(.fv-query-feature) > .fv-cards:not(.fv-card-gallery):has(> :last-child:nth-child(odd)) > :last-child .wp-block-post-featured-image img,
+	.fv-card-set .fv-card-full-tablet .wp-block-post-featured-image img {
+		aspect-ratio: 16 / 9 !important;
 	}
 }
 
