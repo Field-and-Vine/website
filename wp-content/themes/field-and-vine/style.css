@@ -1950,16 +1950,11 @@ label:has(+ input, + select, + textarea) {
 }
 
 /*
- * Wider than phones the logo is at least 200px. Phones show it at 193px, whose
- * artwork is 171px wide, above their 170px minimum; the file's transparent
- * padding makes up the rest.
+ * Logo widths are of its artwork, which is 88.5% of its file's width. Wider
+ * than phones the file is 226px, so the artwork is 200px, the minimum there.
+ * Phones show the file at 193px, whose artwork is 171px wide, above their
+ * 170px minimum; the file's transparent padding makes up the rest.
  */
-@media (max-width: 980px) {
-	.fv-logo img {
-		width: 200px !important;
-	}
-}
-
 @media (max-width: 600px) {
 	.fv-logo img {
 		width: 193px !important;
@@ -1968,18 +1963,18 @@ label:has(+ input, + select, + textarea) {
 
 /*
  * The logo's file keeps clear space around its artwork, 5.33% of its width at
- * the left. Wider than phones a negative margin cancels it, so the artwork
- * starts on the content's edge; the compact phone header cancels it below.
+ * the left. A negative margin cancels it, so the artwork starts on the
+ * content's edge at every width: 12px for the 226px file, and 10.3px for the
+ * phones' 193px file on the two-row header below 375px. The compact phone
+ * header cancels it the same way below.
  */
-@media (min-width: 601px) {
-	.fv-header-bar > .fv-logo {
-		margin-left: -12px;
-	}
+.fv-header-bar > .fv-logo {
+	margin-left: -12px;
 }
 
-@media (min-width: 601px) and (max-width: 980px) {
+@media (max-width: 374px) {
 	.fv-header-bar > .fv-logo {
-		margin-left: -10.66px;
+		margin-left: -10.3px;
 	}
 }
 
