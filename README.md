@@ -76,6 +76,17 @@ The theme reads them with `field_and_vine_site_detail( $key )`, or in block mark
 
 The contact form is a Fluent Forms form, built in wp-admin, with a hidden field named `previous_page`. The plugin's `assets/previous-page.js` fills it with the page the visitor came from, or leaves it empty for a direct visit. It runs in the visitor's browser, so each visitor sends their own previous page and the page cache never fixes one value into the page. It loads only on pages that show a form: Fluent Forms queues its submission script only where it renders one, and the plugin adds this script after it.
 
+### Contact form's spam hold
+
+Fluent Forms' honeypot and token checks, set in its global settings in wp-admin, refuse bots before anything is saved. What gets past them is mostly people pasting sales pitches and links, so the plugin holds a submission with a link for review (`includes/form-spam.php`), using Fluent Forms' hooks, since its own settings can't route notifications without its Pro version:
+
+- **What's held:** a submission with an address starting `http:` or `https:`, or `www.`, in any case, in any field the visitor fills in except the email address. Hidden fields the page fills, such as Previous page, aren't checked.
+- **Where it goes:** the entry is saved under **Spam** in the form's entries, with a log line saying why. An administrator who finds a real inquiry there changes its status; nothing is sent again.
+- **Its notification:** still goes to the form's recipients at once, under the subject "Held as possible spam: website message from" and the name, opening with a note saying why it was held and not to open its links unless they know the sender. Everything else arrives under the form's own subject.
+- **The form token** lasts a day rather than Fluent Forms' hour. The browser asks for it when the visitor starts the form and never renews it, so a visitor who took more than an hour to write would otherwise be refused.
+
+The visitor sees the same confirmation either way.
+
 ### Search, Analytics and structured data
 
 - **Search titles and descriptions:** The SEO Framework's per-entry title and description, the post meta `_genesis_title` and `_genesis_description`, are readable and writable in the REST API's `meta` for pages, posts, Projects and Listings, by whoever can edit the entry.
