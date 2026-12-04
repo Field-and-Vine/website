@@ -84,11 +84,17 @@ function field_and_vine_site_detail_fields() {
 			'section'     => 'map',
 			'description' => __( 'The map link the structured data gives when the office has no directions link. The footer shows the coordinates as plain text.', 'field-and-vine' ),
 		),
+		'listing_links'            => array(
+			'label'       => __( 'Business Profile and listings', 'field-and-vine' ),
+			'type'        => 'url_list',
+			'section'     => 'listings',
+			'description' => __( 'One address per line, each starting with https://: the Google Business Profile and each listing that carries the business details exactly. Add a listing once it is corrected and remove one that is closed. They appear in the structured data only, not in the footer.', 'field-and-vine' ),
+		),
 		'social_links'             => array(
 			'label'       => __( 'Social links', 'field-and-vine' ),
 			'type'        => 'url_list',
 			'section'     => 'social',
-			'description' => __( 'One profile address per line, each starting with https://. Leave empty until the site has social profiles.', 'field-and-vine' ),
+			'description' => __( 'One profile address per line, each starting with https://. Leave empty until the site has social profiles. They show in the footer and in the structured data.', 'field-and-vine' ),
 		),
 	);
 }
@@ -257,6 +263,7 @@ function field_and_vine_add_site_details_page() {
 	$sections = array(
 		'office' => array( __( 'Office and contact', 'field-and-vine' ), __( 'Shown in the footer, on Contact and in the company\'s structured data.', 'field-and-vine' ) ),
 		'map'    => array( __( 'Map coordinates', 'field-and-vine' ), __( 'Shown in the footer\'s bottom line, linking to directions.', 'field-and-vine' ) ),
+		'listings' => array( __( 'Business Profile and listings', 'field-and-vine' ), __( 'Tell Google that these pages describe the same business as this site.', 'field-and-vine' ) ),
 		'social' => array( __( 'Social links', 'field-and-vine' ), '' ),
 	);
 
