@@ -54,8 +54,8 @@ add_action( 'init', 'field_and_vine_register_seo_fields', 20 );
  * has no setting for it: it generates "Page not found", and adds the site's
  * name only where its title additions are on, which they are not on this
  * site. The title is given whole here, and the name is kept off it on 404s,
- * so it reads the same whatever those additions are set to. The browser
- * title and the share title both take it.
+ * so it reads the same whatever those additions are set to. Only the
+ * browser title takes it: The SEO Framework outputs no og:title on a 404 page.
  *
  * @return string
  */
