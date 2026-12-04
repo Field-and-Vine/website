@@ -28,7 +28,7 @@ $field_and_vine_lot_404 = field_and_vine_theme_file_path_url( 'assets/images/lot
 <!-- /wp:paragraph -->
 
 <!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">This page isn’t here.<br>A lake house could be.</h1>
+<h1 class="wp-block-heading"><span class="fv-line">This page isn’t here.</span> <span class="fv-line">A lake house could be.</span></h1>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
