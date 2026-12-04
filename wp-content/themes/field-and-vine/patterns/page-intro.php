@@ -3,7 +3,7 @@
  * Title: Page intro
  * Slug: field-and-vine/page-intro
  * Categories: field-and-vine-sections
- * Description: A page's label, its main heading and one line beside it. Opens every page except Home.
+ * Description: A page's label, its main heading and one line beside it. Opens every page that doesn't open with a photo-and-text split carrying its title, except Home. Content that follows it directly takes a thin divider below it.
  *
  * @package Field_And_Vine
  */

@@ -118,3 +118,63 @@ function field_and_vine_register_pattern_categories() {
 	}
 }
 add_action( 'init', 'field_and_vine_register_pattern_categories' );
+
+/**
+ * The site's icon: the brand's tab icon, the three trees in ivory on a
+ * charcoal rounded square, drawn for tab size, from company-library's
+ * departments/client_relationships/brand/assets/logos/icon/Field_Vine_Icon_Tab.svg.
+ * The theme serves it whatever Site Icon is set in WordPress, so every
+ * environment shows the same reviewed file: the SVG for browsers that take
+ * one, and PNGs made from it at 32, 180, 192 and 512 pixels for the rest,
+ * including the address /favicon.ico, which WordPress sends to the 32-pixel
+ * icon.
+ */
+const FIELD_AND_VINE_ICON_SIZES = array( 32, 180, 192, 512 );
+
+/**
+ * The address of the tab icon's PNG for a size: the smallest made at least
+ * that size, or the largest.
+ *
+ * @param int $size Size in pixels.
+ * @return string
+ */
+function field_and_vine_icon_png_url( $size ) {
+	$sizes = FIELD_AND_VINE_ICON_SIZES;
+	$file  = max( $sizes );
+	foreach ( $sizes as $made ) {
+		if ( $made >= (int) $size ) {
+			$file = $made;
+			break;
+		}
+	}
+	return get_theme_file_uri( 'assets/images/tab-icon-' . $file . '.png' );
+}
+
+/**
+ * Serves the tab icon wherever WordPress asks for the site icon's address.
+ *
+ * @param string $url  The Site Icon's address, if one is set.
+ * @param int    $size The size asked for.
+ * @return string
+ */
+function field_and_vine_site_icon_url( $url, $size = 512 ) {
+	return field_and_vine_icon_png_url( $size );
+}
+add_filter( 'get_site_icon_url', 'field_and_vine_site_icon_url', 10, 2 );
+
+/**
+ * The icon tags in each page's head: the 32-pixel PNG, then the SVG, which
+ * browsers that read SVG icons choose, and the 180-pixel PNG for Apple
+ * devices.
+ *
+ * @return string[]
+ */
+function field_and_vine_site_icon_meta_tags() {
+	return array(
+		sprintf( '<link rel="icon" href="%s" sizes="32x32" type="image/png" />', esc_url( field_and_vine_icon_png_url( 32 ) ) ),
+		sprintf( '<link rel="icon" href="%s" type="image/svg+xml" />', esc_url( get_theme_file_uri( 'assets/images/tab-icon.svg' ) ) ),
+		sprintf( '<link rel="apple-touch-icon" href="%s" />', esc_url( field_and_vine_icon_png_url( 180 ) ) ),
+		sprintf( '<meta name="msapplication-TileImage" content="%s" />', esc_url( field_and_vine_icon_png_url( 270 ) ) ),
+	);
+}
+add_filter( 'site_icon_meta_tags', 'field_and_vine_site_icon_meta_tags' );
