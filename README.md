@@ -59,7 +59,7 @@ A page's saved content keeps the address a photo had when it was placed. As a pa
 
 ### Site details
 
-An administrator sets the company's contact details under **Settings → Site details**: the office address, its directions link, the phone number, the email address, the builder's license number, the office's map coordinates and their directions link, the Business Profile and listing links, and social links. The repository is public, so these live in WordPress, never in its files.
+An administrator sets the company's contact details under **Settings → Site details**: the office address, its directions link, the phone number, the email address, the builder's license number, the office's map coordinates and their directions link, the Business Profile and listing links, and social links. The same page holds the Google Analytics measurement ID and the Inquiry Log's web app address and key. The repository is public, so these live in WordPress, never in its files.
 
 The theme reads them with `field_and_vine_site_detail( $key )`, or in block markup through the block binding source `field-and-vine/site-details` with `{"key": "<key>"}`. Besides the stored keys, it gives `address` (one line), `phone_url` (`tel:`), `email_url` (`mailto:`) and `coordinates` (in the form "42.1234° N, 85.1234° W").
 
@@ -87,11 +87,20 @@ Fluent Forms' honeypot and token checks, set in its global settings in wp-admin,
 
 The visitor sees the same confirmation either way.
 
+### Contact form's Inquiry Log
+
+Each contact form submission is sent to the Inquiry Log, the company's record of submissions kept to measure the website, a Google Sheet filled by a company Apps Script web app (`includes/inquiry-log.php`):
+
+- **What's sent:** the day it was received (Eastern time), the answers to "What are you planning?" (the field named `planning`, once the form has it) and "How did you hear about us?" (`heard_about`), the Previous page field (`previous_page`), "Where would you like to build?" (`build_location`), and whether the spam hold held it. The web app keeps only the site's own page from Previous page and leaves street addresses, links, email addresses and phone numbers out of the answers. The name, email address, phone number and message never leave the site; they stay in the form's entry and its notification. Each submission also carries an ID made from the entry's number and the site's salts, so the web app can ignore a repeat without being able to tell which entry it was.
+- **When:** after the visitor has their answer, so the form never waits on it. A send that fails, or that the web app asks to repeat, is tried again 5 minutes, 30 minutes and 2 hours later through WP-Cron. A refusal, such as a wrong key, is not repeated and is written to the PHP error log.
+- **Where it's set:** an administrator enters the web app's address and key under Settings → Site details → Inquiry Log. The key is never shown again once saved. Leave the address empty to send nothing. Both are saved in WordPress's database, so a copy from Development to Production carries them.
+- **Development:** its submissions are sent marked as Development's, and the web app takes them only while a test is running.
+
 ### Search, Analytics and structured data
 
 - **Search titles and descriptions:** The SEO Framework's per-entry title and description, the post meta `_genesis_title` and `_genesis_description`, are readable and writable in the REST API's `meta` for pages, posts, Projects and Listings, by whoever can edit the entry.
 - **404 title:** the 404 page's title is "Page Not Found | Field and Vine", as the Website Page Copy sets it, in the browser tab and as its share title. The SEO Framework has no setting for it, so the plugin gives it whole through The SEO Framework's 404 title filter and keeps the site's name from being added to it again.
-- **Google Analytics:** the tag is output on Production only, with the measurement ID set under Settings → Site details. Development outputs nothing, whatever is set.
+- **Google Analytics:** the tag is output on Production only, with the measurement ID set under Settings → Site details. Development outputs nothing, whatever is set. On Production a sent contact form is also counted as a `generate_lead` event, added to the Previous page script, which the monthly website report reads as the form's submissions.
 - **Structured data:** every public page carries one JSON-LD block describing the company as a home builder (`GeneralContractor`), with its service area, the site details' contact details, its legal name and alternate names, and `sameAs` links to the Business Profile and each corrected listing (Settings → Site details' Business Profile and listings, then its social links). The alternate names are the spellings Client Relationships' Online Presence Standards list, set in `includes/structured-data.php`. It is the site's one source of business structured data; The SEO Framework is configured around it.
 
 ## Theme
