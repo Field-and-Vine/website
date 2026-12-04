@@ -2,7 +2,7 @@
 /**
  * The SEO Framework's per-entry title and description, readable and writable
  * through the REST API by whoever can edit the entry, so the agent user can
- * fill them in.
+ * fill them in, and the 404 page's title.
  *
  * The SEO Framework keeps them as the post meta "_genesis_title" and
  * "_genesis_description". Their names start with an underscore, which hides
@@ -48,3 +48,35 @@ function field_and_vine_register_seo_fields() {
 	}
 }
 add_action( 'init', 'field_and_vine_register_seo_fields', 20 );
+
+/**
+ * The 404 page's title, as the Website Page Copy sets it. The SEO Framework
+ * has no setting for it: it generates "Page not found", and adds the site's
+ * name only where its title additions are on, which they are not on this
+ * site. The title is given whole here, and the name is kept off it on 404s,
+ * so it reads the same whatever those additions are set to. The browser
+ * title and the share title both take it.
+ *
+ * @return string
+ */
+function field_and_vine_404_title() {
+	return 'Page Not Found | Field and Vine';
+}
+add_filter( 'the_seo_framework_404_title', 'field_and_vine_404_title' );
+
+/**
+ * Keeps The SEO Framework's site name off the 404 title, which carries it
+ * already. Other pages keep the plugin's own choice.
+ *
+ * @param bool   $use  Whether The SEO Framework adds the site's name.
+ * @param ?array $args The query, or null for the page being shown.
+ * @return bool
+ */
+function field_and_vine_404_title_branding( $use, $args = null ) {
+	if ( null === $args && is_404() ) {
+		return false;
+	}
+
+	return $use;
+}
+add_filter( 'the_seo_framework_use_title_branding', 'field_and_vine_404_title_branding', 10, 2 );
