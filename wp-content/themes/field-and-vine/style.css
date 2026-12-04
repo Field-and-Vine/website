@@ -7,7 +7,7 @@ Description: Block theme for field-vine.com. It carries the Screen Brand Standar
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Version: 0.16.0
+Version: 0.17.0
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: field-and-vine
@@ -645,6 +645,23 @@ label:has(+ input, + select, + textarea) {
 	padding-block: var(--fv-s4);
 }
 
+/*
+ * A page's intro followed directly by content, such as Our Work's gallery,
+ * takes the section header's thin divider between them: 16px below the
+ * intro's last line, with the content starting 24px below the divider, as
+ * content does below a section header. A page that opens with a
+ * photo-and-text split carrying its title, and Home, have no intro, so they
+ * take none.
+ */
+.fv-intro.fv-section:has(+ .fv-section:not(.has-background)) {
+	padding-block-end: var(--fv-s3);
+}
+
+.fv-intro.fv-section:has(+ .fv-section:not(.has-background)) > .fv-intro-row {
+	padding-block-end: var(--fv-s2);
+	border-bottom: 1px solid var(--fv-divider);
+}
+
 .fv-intro.fv-section + .fv-section:not(.has-background),
 .fv-intro + .fv-content > .fv-section:first-child:not(.has-background) {
 	padding-block-start: 0;
@@ -759,6 +776,20 @@ label:has(+ input, + select, + textarea) {
 	}
 }
 
+/*
+ * When the content below runs as one vertical column of rows, such as the
+ * numbered stages and the listing rows, the short line sits under the
+ * heading at every width, close to the rows it introduces.
+ */
+.fv-head:has(+ :is(.fv-stages, .fv-listings)) {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.fv-head:has(+ :is(.fv-stages, .fv-listings)) > .fv-head-line {
+	grid-column: 1;
+	max-width: 420px;
+}
+
 .fv-section > .is-style-fv-arrow {
 	margin-block-start: var(--fv-s3);
 }
@@ -834,6 +865,35 @@ label:has(+ input, + select, + textarea) {
 		grid-row: 1;
 		align-self: center;
 	}
+}
+
+/*
+ * A listing with no image yet, such as lots not yet photographed, is a text
+ * card taking its full row: no empty image space, its type tag above its
+ * text rather than over a photo.
+ */
+.fv-listings .is-style-fv-card:not(:has(> .wp-block-post-featured-image img)) {
+	display: flex;
+	flex-direction: column;
+}
+
+.fv-listings .is-style-fv-card:not(:has(> .wp-block-post-featured-image img))::before {
+	content: none;
+}
+
+:root .fv-listings .is-style-fv-card:not(:has(> .wp-block-post-featured-image img)) > .fv-tag {
+	position: static;
+	align-self: flex-start;
+	margin-block: var(--fv-card-pad) 0;
+	margin-inline: var(--fv-card-pad) 0 !important;
+}
+
+:root .fv-listings .is-style-fv-card:not(:has(> .wp-block-post-featured-image img)) > .fv-card-body {
+	align-self: stretch;
+}
+
+:root .fv-listings .is-style-fv-card:not(:has(> .wp-block-post-featured-image img)) > .fv-tag + .fv-card-body {
+	padding-block-start: var(--fv-s2);
 }
 
 .fv-query-grid,
@@ -1115,31 +1175,31 @@ label:has(+ input, + select, + textarea) {
  * narrower, the photo stacks above the text.
  */
 @media (min-width: 901px) {
-	.fv-content > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1) {
+	:is(.fv-content, .fv-main) > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1) {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		column-gap: var(--fv-s3);
 	}
 
-	.fv-content > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1) > .wp-block-image {
+	:is(.fv-content, .fv-main) > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1) > .wp-block-image {
 		grid-column: span 2;
 	}
 
-	.fv-content > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1) > .fv-split-text {
+	:is(.fv-content, .fv-main) > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1) > .fv-split-text {
 		padding-inline-start: calc(var(--fv-s5) - var(--fv-s3));
 	}
 
-	.fv-content > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1).fv-split-flip > .fv-split-text {
+	:is(.fv-content, .fv-main) > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1).fv-split-flip > .fv-split-text {
 		padding-inline: 0 calc(var(--fv-s5) - var(--fv-s3));
 	}
 }
 
 @media (max-width: 900px) {
-	.fv-content > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1) {
+	:is(.fv-content, .fv-main) > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1) {
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--fv-s4);
 	}
 
-	.fv-content > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1).fv-split-flip > .wp-block-image {
+	:is(.fv-content, .fv-main) > .fv-section:first-child > .fv-split:has(> .fv-split-text > h1).fv-split-flip > .wp-block-image {
 		order: -1;
 	}
 }
@@ -1253,7 +1313,7 @@ label:has(+ input, + select, + textarea) {
 	grid-template-columns: minmax(0, 1fr);
 }
 
-/* A portrait left without a partner keeps its portrait slot, centered on the gallery's center line. */
+/* A photo left without a partner of its shape, a portrait or a landscape too narrow to run full width, keeps its own slot, centered on the gallery's center line. */
 .fv-gallery-row-single {
 	grid-template-columns: minmax(0, 1fr);
 	width: calc((100% - var(--fv-s2)) / 2);
@@ -1434,6 +1494,11 @@ label:has(+ input, + select, + textarea) {
 	max-width: 540px;
 }
 
+/* The 404 page's heading keeps each of its two sentences in balanced lines. */
+.fv-not-found h1 {
+	text-wrap: balance;
+}
+
 /* Contact. */
 .fv-contact {
 	display: grid;
@@ -1442,19 +1507,24 @@ label:has(+ input, + select, + textarea) {
 	align-items: start;
 }
 
-/* On Contact, the form's card and the details start 30px below the introduction, with nothing between them. */
-.fv-intro.fv-section:has(+ .fv-contact-section) {
-	padding-block-end: 30px;
+/*
+ * On Contact, the introduction's line sits under the page title at every
+ * width, and the page intro's divider sits between it and the form's card
+ * and the details, with no section-label row.
+ */
+:root .fv-intro:has(+ .fv-contact-section) .fv-intro-row {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--fv-s2);
 }
 
-/* In two columns, the introduction's line starts where the details column, and its "Call", start. */
-@media (min-width: 861px) {
-	.fv-intro:has(+ .fv-contact-section) .fv-intro-row {
-		display: grid;
-		grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-		gap: var(--fv-s3) var(--fv-s4);
-		align-items: end;
-	}
+:root .fv-intro:has(+ .fv-contact-section) .fv-intro-row > .wp-block-heading {
+	max-width: 720px;
+}
+
+:root .fv-intro:has(+ .fv-contact-section) .fv-intro-line {
+	max-width: 560px;
 }
 
 .fv-contact > * {

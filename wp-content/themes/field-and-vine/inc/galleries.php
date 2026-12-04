@@ -44,25 +44,51 @@ function field_and_vine_photo_shape( $attachment_id ) {
 }
 
 /**
+ * The narrowest photo that may run the full width of a gallery, in pixels:
+ * the Website Design Standards' Photo Size minimum for a full-width gallery
+ * photo.
+ */
+const FIELD_AND_VINE_FULL_WIDTH_MIN = 1600;
+
+/**
+ * Whether a photo is narrower than the full-width minimum, measured by the
+ * width of the largest version the media library holds. A photo whose width
+ * isn't known counts as wide enough.
+ *
+ * @param int $attachment_id Media item ID.
+ * @return bool
+ */
+function field_and_vine_photo_is_narrow( $attachment_id ) {
+	$meta = $attachment_id ? wp_get_attachment_metadata( (int) $attachment_id ) : false;
+	return is_array( $meta ) && ! empty( $meta['width'] ) && (int) $meta['width'] < FIELD_AND_VINE_FULL_WIDTH_MIN;
+}
+
+/**
  * Sets the photos after the lead into the gallery's rows, as the Website
- * Design Standards' Project gallery pattern sets them:
+ * Design Standards' Project gallery and Project story patterns set them:
  *
  * - Each photo pairs with the next photo of the same shape: two landscape
  *   photos side by side ("landscapes") or two portrait photos side by side
  *   ("portraits"). Rows come in the order of their first photo, so the
  *   gallery otherwise keeps the editor's order.
- * - After every two rows of pairs, the next landscape photo runs the full
- *   width ("wide"). A full-width photo follows a landscape pair: when the
- *   second of the two is a portrait pair, the next landscape pair comes
- *   first.
- * - A landscape photo left without a partner runs the full width. A
- *   portrait left without one, which the standards avoid by keeping an
- *   even number of portrait photos, stands alone in a portrait slot
- *   ("single").
  * - With a story, the story follows the first row, beside the next
- *   landscape photo ("story"). Its row isn't a row of pairs, so the count
- *   toward the next full-width photo goes on past it. With no landscape
- *   photo left for it, or no row before it, the story stands on its own.
+ *   landscape photo after that row ("story"). When no landscape photo
+ *   follows the first row, the story comes first, beside the gallery's first
+ *   landscape photo, with no row before it. With no landscape photo at all,
+ *   the story stands on its own after the first row.
+ * - The count of rows of pairs starts after the story's row (from the start
+ *   when there is no story). After every two rows of pairs, the next
+ *   landscape photo runs the full width ("wide"). A full-width photo follows
+ *   a landscape pair: when the second of the two is a portrait pair, the
+ *   next landscape pair comes first.
+ * - A photo narrower than the full-width minimum never runs full width. When
+ *   a full-width photo is due and the next landscape photo is narrow, it
+ *   pairs with the next landscape photo instead and the count isn't reset,
+ *   so the next landscape photo wide enough runs full width.
+ * - A landscape photo left without a partner runs the full width when it is
+ *   wide enough. A narrow landscape photo or a portrait left without one,
+ *   which the standards avoid in choosing each gallery, stands alone in its
+ *   own shape's slot ("single").
  *
  * Each row lists its photos as array( index, slot ), the slot being
  * "landscape", "portrait", "wide" or "story". A story row with no photo
@@ -70,9 +96,10 @@ function field_and_vine_photo_shape( $attachment_id ) {
  *
  * @param string[] $shapes     Each photo's shape, in the editor's order.
  * @param bool     $with_story Whether the page has a story to place.
+ * @param bool[]   $narrow     Whether each photo is narrower than the full-width minimum.
  * @return array[] Rows, each array( 'type' => string, 'items' => array[] ).
  */
-function field_and_vine_gallery_rows( $shapes, $with_story = false ) {
+function field_and_vine_gallery_rows( $shapes, $with_story = false, $narrow = array() ) {
 	$shapes = array_values(
 		array_map(
 			function ( $shape ) {
@@ -81,6 +108,7 @@ function field_and_vine_gallery_rows( $shapes, $with_story = false ) {
 			(array) $shapes
 		)
 	);
+	$narrow = array_values( (array) $narrow );
 	$count  = count( $shapes );
 	$used   = array_fill( 0, $count, false );
 	$rows   = array();
@@ -97,10 +125,42 @@ function field_and_vine_gallery_rows( $shapes, $with_story = false ) {
 		}
 		return null;
 	};
+	$is_narrow = function ( $i ) use ( $narrow ) {
+		return ! empty( $narrow[ $i ] );
+	};
+
+	/*
+	 * When no landscape photo follows the first row, the story sits beside
+	 * the gallery's first landscape photo, with no row before it.
+	 */
+	if ( 'waiting' === $story && $count > 0 ) {
+		$first_row = array( 0 );
+		$partner   = $next( $shapes[0], 1 );
+		if ( null !== $partner ) {
+			$first_row[] = $partner;
+		}
+		$after = null;
+		for ( $i = 0; $i < $count; $i++ ) {
+			if ( 'landscape' === $shapes[ $i ] && ! in_array( $i, $first_row, true ) ) {
+				$after = $i;
+				break;
+			}
+		}
+		$first_landscape = $next( 'landscape', 0 );
+		if ( null === $after && null !== $first_landscape ) {
+			$used[ $first_landscape ] = true;
+			$rows[]                   = array(
+				'type'  => 'story',
+				'items' => array( array( $first_landscape, 'story' ) ),
+			);
+			$story                    = 'done';
+		}
+	}
 
 	$first = $next( null, 0 );
 	while ( null !== $first ) {
 		if ( 'ready' === $story ) {
+			// The story's row; the count of rows of pairs starts after it.
 			$story = 'done';
 			$photo = $next( 'landscape', 0 );
 			$items = array();
@@ -112,15 +172,35 @@ function field_and_vine_gallery_rows( $shapes, $with_story = false ) {
 				'type'  => 'story',
 				'items' => $items,
 			);
+			$pairs  = 0;
+			$last   = '';
 		} elseif ( $pairs >= 2 && 'landscape' === $last && null !== $next( 'landscape', 0 ) ) {
 			$photo          = $next( 'landscape', 0 );
 			$used[ $photo ] = true;
-			$rows[]         = array(
-				'type'  => 'wide',
-				'items' => array( array( $photo, 'wide' ) ),
-			);
-			$pairs          = 0;
-			$last           = '';
+			if ( ! $is_narrow( $photo ) ) {
+				$rows[] = array(
+					'type'  => 'wide',
+					'items' => array( array( $photo, 'wide' ) ),
+				);
+				$pairs  = 0;
+				$last   = '';
+			} else {
+				// Too narrow to run full width: it pairs, and the next landscape photo wide enough runs full width.
+				$partner = $next( 'landscape', $photo + 1 );
+				if ( null !== $partner ) {
+					$used[ $partner ] = true;
+					$rows[]           = array(
+						'type'  => 'landscapes',
+						'items' => array( array( $photo, 'landscape' ), array( $partner, 'landscape' ) ),
+					);
+					++$pairs;
+				} else {
+					$rows[] = array(
+						'type'  => 'single',
+						'items' => array( array( $photo, 'landscape' ) ),
+					);
+				}
+			}
 		} else {
 			$shape          = $shapes[ $first ];
 			$used[ $first ] = true;
@@ -133,7 +213,7 @@ function field_and_vine_gallery_rows( $shapes, $with_story = false ) {
 				);
 				++$pairs;
 				$last = $shape;
-			} elseif ( 'landscape' === $shape ) {
+			} elseif ( 'landscape' === $shape && ! $is_narrow( $first ) ) {
 				$rows[] = array(
 					'type'  => 'wide',
 					'items' => array( array( $first, 'wide' ) ),
@@ -143,7 +223,7 @@ function field_and_vine_gallery_rows( $shapes, $with_story = false ) {
 			} else {
 				$rows[] = array(
 					'type'  => 'single',
-					'items' => array( array( $first, 'portrait' ) ),
+					'items' => array( array( $first, $shape ) ),
 				);
 			}
 			if ( 'waiting' === $story ) {
@@ -401,15 +481,18 @@ function field_and_vine_layout_entry_photos( $parsed_block ) {
 	update_meta_cache( 'post', $ids );
 
 	$shapes = array();
+	$narrow = array();
 	foreach ( $photos as $photo ) {
-		$shapes[] = field_and_vine_photo_shape( isset( $photo['attrs']['id'] ) ? (int) $photo['attrs']['id'] : 0 );
+		$id       = isset( $photo['attrs']['id'] ) ? (int) $photo['attrs']['id'] : 0;
+		$shapes[] = field_and_vine_photo_shape( $id );
+		$narrow[] = field_and_vine_photo_is_narrow( $id );
 	}
 
 	// The rows before the story, the story's row, and the rows after it.
 	$before    = array();
 	$after     = array();
 	$story_row = null;
-	foreach ( field_and_vine_gallery_rows( $shapes, null !== $story ) as $row ) {
+	foreach ( field_and_vine_gallery_rows( $shapes, null !== $story, $narrow ) as $row ) {
 		if ( 'story' === $row['type'] ) {
 			$story_row = $row;
 		} elseif ( null === $story_row ) {
