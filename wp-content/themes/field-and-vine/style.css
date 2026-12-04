@@ -7,7 +7,7 @@ Description: Block theme for field-vine.com. It carries the Screen Brand Standar
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Version: 0.17.0
+Version: 0.17.1
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: field-and-vine
@@ -1494,8 +1494,10 @@ label:has(+ input, + select, + textarea) {
 	max-width: 540px;
 }
 
-/* The 404 page's heading keeps each of its two sentences in balanced lines. */
-.fv-not-found h1 {
+/* The 404 page's heading sets each of its two sentences on its own line and
+   balances it there: balance doesn't carry across a line break. */
+.fv-not-found h1 > .fv-line {
+	display: block;
 	text-wrap: balance;
 }
 
