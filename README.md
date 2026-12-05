@@ -60,7 +60,7 @@ A page's saved content keeps the address a photo had when it was placed. As a pa
 
 ### Site details
 
-An administrator sets the company's contact details under **Settings → Site details**: the office address, its directions link, the phone number, the email address, the builder's license number, the office's map coordinates and their directions link, the Business Profile and listing links, and social links. The repository is public, so these live in WordPress, never in its files.
+An administrator sets the company's contact details under **Settings → Site details**: the office address, its directions link, the phone number, the email address, the builder's license number, the office's map coordinates and their directions link, the Business Profile and listing links, and social links. The same page holds the Google Analytics measurement ID and the Inquiry Log web app's address and key. The repository is public, so these live in WordPress, never in its files.
 
 The theme reads them with `field_and_vine_site_detail( $key )`, or in block markup through the block binding source `field-and-vine/site-details` with `{"key": "<key>"}`. Besides the stored keys, it gives `address` (one line), `phone_url` (`tel:`), `email_url` (`mailto:`) and `coordinates` (in the form "42.1234° N, 85.1234° W").
 
@@ -88,11 +88,40 @@ Fluent Forms' honeypot and token checks, set in its global settings in wp-admin,
 
 The visitor sees the same confirmation either way.
 
+### Contact form's Inquiry Log
+
+Each contact form submission is sent to the Inquiry Log, the company's record of submissions kept to measure the website: a Google Sheet that a company Apps Script web app fills, one row per request (`includes/inquiry-log.php`). The contact form is the form with the `heard_about` field; other forms send nothing.
+
+- **What's sent:** only the log's fields and the environment, in the web app's request:
+
+  | Request field | From |
+  |---|---|
+  | `environment` | `production` on Production, where WP Engine's `PWP_NAME` is `fieldandvine`, and `development` everywhere else |
+  | `dateReceived` | The day the form was sent, in Eastern time |
+  | `planning` | The field named `planning`, for the question "What are you planning?". Add the question to the form under that name; until then it is sent empty |
+  | `heardAbout` | "How did you hear about us?" (`heard_about`) |
+  | `pageCameFrom` | The site's page the visitor reached the form from, from Previous page (`previous_page`), as a path such as `/our-work/`, without the part after `?` or `#`. When they came from another site or straight to the form, it is the page the form is on, from Sent from (`sent_from`) |
+  | `buildWhere` | "Where would you like to build?" (`build_location`), as typed |
+  | `heldAsPossibleSpam` | Whether the spam hold held it |
+
+  Answers are trimmed and cut to the web app's 1,000 characters. The name, email address, phone number and message never leave the site; they stay in the form's entry and its notification.
+- **When:** after the entry is saved, from WP-Cron in a request of its own, so the form answers no slower and its notification goes out whether or not the web app answers. Finishing the visitor's answer and sending after it in the same request doesn't work on WP Engine, whose servers hold the answer until PHP has finished. The plugin asks WordPress to start WP-Cron straight away, with the same short request WordPress uses on any page load; if that doesn't get through, the next request WordPress runs starts it. Where the site runs WP-Cron from the server instead (`DISABLE_WP_CRON`), the send waits for that run.
+- **Repeats:** a request is sent again only when nothing can have been written: the web app answered `busy`, or wasn't reached (its address couldn't be found or connected to). The repeats come 5 minutes, 30 minutes and 2 hours later, through WP-Cron, whose scheduled sends carry no key. Any other outcome, such as a refusal, a time-out after connecting or an answer the web app doesn't give, isn't repeated, so a row is never added twice. Each of these, and a submission sent while the address or key isn't set, writes a line starting `Field and Vine Site, Inquiry Log:` to the PHP error log, without the key or any answer.
+- **The address and key:** held in WordPress on each environment, under Settings → Site details → **Inquiry Log**, which only an administrator can open, as the options `field_and_vine_inquiry_log_web_app_url` and `field_and_vine_inquiry_log_key`. They are the web app's Script Properties `INQUIRY_LOG_WEB_APP_URL` and `INQUIRY_LOG_KEY`, and the page labels them with those names. Production and Development hold the same two values, since each works out its environment itself, so a copy between them changes nothing. The key is never shown again once saved, nor given in the REST API. Leave the address empty to send nothing.
+
+To set them, or to put in a new key after it is replaced:
+
+1. In the Apps Script project *Inquiry Log*, signed in as the account that holds it, open **Project Settings → Script Properties** and copy `INQUIRY_LOG_WEB_APP_URL`.
+2. On Production, as an administrator, open **Settings → Site details**, paste it into **Web app address (INQUIRY_LOG_WEB_APP_URL)**, then copy `INQUIRY_LOG_KEY` from Script Properties the same way and paste it into **Key (INQUIRY_LOG_KEY)**. Choose **Save Changes**.
+3. Do the same on Development.
+
+Copy the key only from Script Properties into the page, never into an email, a chat or a file.
+
 ### Search, Analytics and structured data
 
 - **Search titles and descriptions:** The SEO Framework's per-entry title and description, the post meta `_genesis_title` and `_genesis_description`, are readable and writable in the REST API's `meta` for pages, posts, Projects and Listings, by whoever can edit the entry.
 - **404 title:** the 404 page's browser title is "Page Not Found | Field and Vine", as the Website Page Copy sets it. The page has no share title, since The SEO Framework outputs no `og:title` on a 404 page. The SEO Framework has no setting for it, so the plugin gives it whole through The SEO Framework's 404 title filter and keeps the site's name from being added to it again.
-- **Google Analytics:** the tag is output on Production only, with the measurement ID set under Settings → Site details. Development outputs nothing, whatever is set. The page head sets up `gtag()` and queues the page view, so it, and any event the page sends early, waits in the data layer from the start. Google's script is added only once the page has finished loading, at the browser's next idle moment and at most two seconds later, so it doesn't compete with the page's first render; it then sends what is queued. A visit that leaves before the page has finished loading isn't counted.
+- **Google Analytics:** the tag is output on Production only, with the measurement ID set under Settings → Site details. Development outputs nothing, whatever is set. The page head sets up `gtag()` and queues the page view, so it, and any event the page sends early, such as a form's `generate_lead`, waits in the data layer from the start. Google's script is added only once the page has finished loading, at the browser's next idle moment and at most two seconds later, so it doesn't compete with the page's first render; it then sends what is queued. A visit that leaves before the page has finished loading isn't counted. Wherever the tag is output, each contact form submission that succeeds sends it one event named `generate_lead`, with no parameters, which the monthly website report counts as the form's submissions; a held submission counts, since the visitor sees the same confirmation. `assets/form-event.js` listens for Fluent Forms' browser event `fluentform_submission_success` on the document, which fires once per submission. Fluent Forms also fires jQuery events of the same name, and the script listens for none of them, so nothing is counted twice. A submission that fails fires only `fluentform_submission_failed`, and nothing is sent. The script loads only on pages that show a form.
 - **Structured data:** every public page carries one JSON-LD block describing the company as a home builder (`GeneralContractor`), with its service area, the site details' contact details, its legal name and alternate names, and `sameAs` links to the Business Profile and each corrected listing (Settings → Site details' Business Profile and listings, then its social links). The alternate names are the spellings Client Relationships' Online Presence Standards list, set in `includes/structured-data.php`. It is the site's one source of business structured data; The SEO Framework is configured around it.
 
 ## Theme
