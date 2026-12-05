@@ -10,10 +10,11 @@
  * whether the spam hold held it. The name, email address, phone number and
  * message stay in the form's entry and its notification.
  *
- * The request goes out after the submission is saved and the visitor has their
- * answer, so the form never waits on it, and the form's notification goes out
- * whether or not the web app answers. A request is repeated only when nothing
- * can have been written: the web app answered busy, or wasn't reached.
+ * The request goes out from WP-Cron, in a request of its own, after the
+ * submission is saved, so the form never waits on it, and the form's
+ * notification goes out whether or not the web app answers. A request is
+ * repeated only when nothing can have been written: the web app answered
+ * busy, or wasn't reached.
  *
  * An administrator sets the web app's address and key under Settings → Site
  * details, on each environment. The environment is worked out here, so both
@@ -169,7 +170,8 @@ function field_and_vine_inquiry_log_request( $data, $form ) {
 
 /**
  * Takes the contact form's submission once it is saved, after the spam hold
- * has run and before the notifications, and sends it when the request ends.
+ * has run and before the notifications, and hands it to WP-Cron when the
+ * request ends.
  *
  * @param int    $insert_id The entry's ID.
  * @param array  $form_data The submission's fields, by name.
@@ -194,9 +196,13 @@ function field_and_vine_inquiry_log_queue( $insert_id, $form_data, $form ) {
 add_action( 'fluentform/submission_inserted', 'field_and_vine_inquiry_log_queue', 6, 3 );
 
 /**
- * Sends the queued submissions once the visitor's answer has gone out. Under
- * PHP-FPM, as on WP Engine, the answer is finished first; anywhere else the
- * submissions are handed to WP-Cron, which sends them in a later request.
+ * Hands the queued submissions to WP-Cron, which sends them in a request of
+ * its own, so the visitor's answer never waits on the web app. Finishing the
+ * visitor's answer first and sending after it doesn't work on WP Engine: its
+ * servers hold the answer until PHP has finished, sending included. Unless
+ * the site runs WP-Cron from the server instead, WordPress is asked to start
+ * WP-Cron now, with the same short request it uses on any page load; if that
+ * request doesn't get through, the next request WordPress runs starts it.
  */
 function field_and_vine_inquiry_log_send_queued() {
 	$queue = isset( $GLOBALS['field_and_vine_inquiry_log_queue'] ) ? (array) $GLOBALS['field_and_vine_inquiry_log_queue'] : array();
@@ -205,25 +211,14 @@ function field_and_vine_inquiry_log_send_queued() {
 		return;
 	}
 
-	if ( ! function_exists( 'fastcgi_finish_request' ) ) {
-		foreach ( $queue as $request ) {
-			wp_schedule_single_event( time(), FIELD_AND_VINE_INQUIRY_LOG_SEND, array( $request, 0, wp_generate_uuid4() ) );
-		}
+	foreach ( $queue as $request ) {
+		wp_schedule_single_event( time(), FIELD_AND_VINE_INQUIRY_LOG_SEND, array( $request, 0, wp_generate_uuid4() ) );
+	}
+
+	if ( ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ) || ( defined( 'ALTERNATE_WP_CRON' ) && ALTERNATE_WP_CRON ) ) {
 		return;
 	}
-
-	// WordPress has flushed its own output buffers by now; this flushes any left that can be.
-	for ( $level = ob_get_level(); $level > 0; $level-- ) {
-		$status = ob_get_status();
-		if ( empty( $status['flags'] ) || ! ( $status['flags'] & PHP_OUTPUT_HANDLER_REMOVABLE ) || ! ob_end_flush() ) {
-			break;
-		}
-	}
-	fastcgi_finish_request();
-
-	foreach ( $queue as $request ) {
-		field_and_vine_inquiry_log_send( $request, 0 );
-	}
+	spawn_cron();
 }
 
 /**
