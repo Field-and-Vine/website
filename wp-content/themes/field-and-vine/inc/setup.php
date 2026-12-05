@@ -46,14 +46,17 @@ add_action( 'after_setup_theme', 'field_and_vine_setup' );
 add_filter( 'should_load_remote_block_patterns', '__return_false' );
 
 /**
- * Loads the theme stylesheet on the front end.
+ * Loads the theme stylesheet on the front end: style.min.css, the copy of
+ * style.css without its comments and spaces that scripts/minify-css.js makes,
+ * or style.css itself if the copy is missing. The editor keeps style.css.
  */
 function field_and_vine_enqueue_styles() {
+	$file = file_exists( get_parent_theme_file_path( 'style.min.css' ) ) ? 'style.min.css' : 'style.css';
 	wp_enqueue_style(
 		'field-and-vine-style',
-		get_parent_theme_file_uri( 'style.css' ),
+		get_parent_theme_file_uri( $file ),
 		array(),
-		field_and_vine_theme_version() . '-' . (string) filemtime( get_parent_theme_file_path( 'style.css' ) )
+		field_and_vine_theme_version() . '-' . (string) filemtime( get_parent_theme_file_path( $file ) )
 	);
 }
 add_action( 'wp_enqueue_scripts', 'field_and_vine_enqueue_styles' );
