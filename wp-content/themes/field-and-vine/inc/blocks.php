@@ -217,3 +217,66 @@ function field_and_vine_map_size() {
 	}
 	return $size;
 }
+
+/**
+ * Gives the header and footer logos ("fv-logo" and "fv-footer-logo" Images)
+ * a width and height, so the browser reserves their space before the files
+ * arrive. The width is the block's, such as 226px, and the height follows
+ * the shape of the SVG's viewBox. Stylesheet rules that size the logo at
+ * other widths, such as on phones, keep their place, since images keep their
+ * own shape with "height: auto". Added as the page shows, so the header and
+ * footer patterns' markup stays as the editor writes it.
+ *
+ * @param string $content Rendered image.
+ * @param array  $block   Parsed block.
+ * @return string
+ */
+function field_and_vine_logo_image_size( $content, $block ) {
+	$class = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
+	if ( ! preg_match( '/(^|\s)fv-(footer-)?logo(\s|$)/', $class ) ) {
+		return $content;
+	}
+
+	$width = isset( $block['attrs']['width'] ) ? (int) $block['attrs']['width'] : 0;
+	$tags  = new WP_HTML_Tag_Processor( $content );
+	if ( $width <= 0 || ! $tags->next_tag( 'img' ) || null !== $tags->get_attribute( 'width' ) || null !== $tags->get_attribute( 'height' ) ) {
+		return $content;
+	}
+
+	$ratio = field_and_vine_theme_svg_ratio( (string) $tags->get_attribute( 'src' ) );
+	if ( ! $ratio ) {
+		return $content;
+	}
+	$tags->set_attribute( 'width', (string) $width );
+	$tags->set_attribute( 'height', (string) max( 1, (int) round( $width / $ratio ) ) );
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block_core/image', 'field_and_vine_logo_image_size', 10, 2 );
+
+/**
+ * The width-to-height ratio of an SVG in the theme's assets/images folder,
+ * from its root element's viewBox, or null for any other address.
+ *
+ * @param string $src The image's address.
+ * @return float|null
+ */
+function field_and_vine_theme_svg_ratio( $src ) {
+	static $ratios = array();
+
+	$path = (string) wp_parse_url( $src, PHP_URL_PATH );
+	$dir  = wp_parse_url( get_theme_file_uri( 'assets/images/' ), PHP_URL_PATH );
+	if ( ! str_starts_with( $path, (string) $dir ) || ! str_ends_with( $path, '.svg' ) ) {
+		return null;
+	}
+	$name = wp_basename( $path );
+	if ( array_key_exists( $name, $ratios ) ) {
+		return $ratios[ $name ];
+	}
+
+	$ratios[ $name ] = null;
+	$head            = file_get_contents( get_theme_file_path( 'assets/images/' . $name ), false, null, 0, 1024 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+	if ( is_string( $head ) && preg_match( '/<svg\b[^>]*\bviewBox="[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)"/', $head, $match ) && (float) $match[2] > 0 ) {
+		$ratios[ $name ] = (float) $match[1] / (float) $match[2];
+	}
+	return $ratios[ $name ];
+}

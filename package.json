@@ -1,0 +1,12 @@
+{
+  "name": "field-and-vine-website",
+  "private": true,
+  "description": "Build tools for the theme. Nothing here is deployed.",
+  "scripts": {
+    "build:css": "node scripts/minify-css.js",
+    "check:css": "node scripts/minify-css.js --check"
+  },
+  "devDependencies": {
+    "clean-css": "5.3.3"
+  }
+}

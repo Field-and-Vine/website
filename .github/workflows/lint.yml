@@ -23,3 +23,16 @@ jobs:
             echo "Symbolic links are not deployed; replace them with files." >&2
             exit 1
           fi
+
+  stylesheet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Pages load style.min.css, made from style.css by scripts/minify-css.js
+      # with the versions package-lock.json pins. The copy must match its source.
+      - name: Check the minified stylesheet matches style.css
+        run: |
+          npm ci --ignore-scripts
+          npm run check:css

@@ -586,8 +586,8 @@ function field_and_vine_split_photo_sizes() {
  * The phone size of a gallery photo: 560px wide, made for every photo
  * alongside WordPress's own sizes. A photo after the lead takes about half
  * the screen on a phone, about 167px on a 390px phone, which a 3x screen
- * fills with about 500 pixels, so phones load this file in place of the
- * 768px one. Desktops need more than 560 pixels for the same photo (600px at
+ * fills with about 500 pixels, so 3x phones load this file in place of the
+ * 768px one, and phones of lower density the 360px size below. Desktops need more than 560 pixels for the same photo (600px at
  * 1x), so they keep the files they loaded before. To go back to WordPress's
  * sizes on phones, stop field_and_vine_render_entry_photo() adding it.
  */
@@ -595,10 +595,37 @@ const FIELD_AND_VINE_PHONE_PHOTO_SIZE  = 'fv-phone-gallery';
 const FIELD_AND_VINE_PHONE_PHOTO_WIDTH = 560;
 
 /**
- * Registers the phone size. Its height follows each photo's own shape.
+ * Sizes made for every photo, between WordPress's own 300, 768, 1024 and
+ * 1536px, so a phone loads a file close to the width it shows the photo at,
+ * whatever its screen's density. WordPress offers them in every photo's
+ * srcset, and the browser takes the smallest file at least as wide as the
+ * photo shows on its screen:
+ *
+ * - 360px: a gallery photo in a pair on a phone of up to about 2x density,
+ *   such as PageSpeed's test phone, which shows it about 310 pixels wide.
+ * - 680px: a photo across a phone's content width, such as the lead, the
+ *   photo beside the story, a full-width gallery photo or a card, at up to
+ *   about 1.8x, about 650 pixels on PageSpeed's test phone.
+ * - 1152px: the same photo on a 3x phone, about 1,060 pixels on a 393px
+ *   iPhone, which would otherwise load the 1536px file.
+ *
+ * A pair's photo on a 3x phone keeps the 560px phone size. Each size's height
+ * follows the photo's own shape.
+ */
+const FIELD_AND_VINE_PHOTO_SIZES = array(
+	'fv-360'  => 360,
+	'fv-680'  => 680,
+	'fv-1152' => 1152,
+);
+
+/**
+ * Registers the phone size and the sizes between WordPress's own.
  */
 function field_and_vine_register_phone_photo_size() {
 	add_image_size( FIELD_AND_VINE_PHONE_PHOTO_SIZE, FIELD_AND_VINE_PHONE_PHOTO_WIDTH, 0 );
+	foreach ( FIELD_AND_VINE_PHOTO_SIZES as $name => $width ) {
+		add_image_size( $name, $width, 0 );
+	}
 }
 add_action( 'after_setup_theme', 'field_and_vine_register_phone_photo_size' );
 
@@ -649,6 +676,53 @@ function field_and_vine_phone_photo_srcset( $attachment_id, $size ) {
 	}
 	return $srcset . ', ' . $file['url'] . ' ' . (int) $phone['width'] . 'w';
 }
+
+/**
+ * A card's photo on phones: up to 600px wide every card runs the content
+ * width, its photo in a 4:3 frame that it fills (object-fit: cover). The
+ * sizes attribute WordPress gives a featured image, the whole screen up to
+ * 1024px, asks phones for a larger file than the card shows, so phones get a
+ * condition of their own in front of it. A photo wider than 4:3 is cropped at
+ * the sides to fill the frame, so it shows wider than the card by its share,
+ * and asks for that much more. Wider screens keep WordPress's sizes, as does
+ * "auto", which lets a browser that supports it measure a lazy-loaded card
+ * itself.
+ *
+ * @param string $content Rendered featured image.
+ * @param array  $block   Parsed block.
+ * @return string
+ */
+function field_and_vine_card_photo_sizes( $content, $block ) {
+	if ( '' === $content ) {
+		return $content;
+	}
+	$tags = new WP_HTML_Tag_Processor( $content );
+	if ( ! $tags->next_tag( 'img' ) ) {
+		return $content;
+	}
+	$sizes = (string) $tags->get_attribute( 'sizes' );
+	$width = (int) $tags->get_attribute( 'width' );
+	$high  = (int) $tags->get_attribute( 'height' );
+	if ( '' === $sizes || $width <= 0 || $high <= 0 ) {
+		return $content;
+	}
+
+	$factor = max( 1.0, ( $width / $high ) / ( 4 / 3 ) );
+	$factor = rtrim( rtrim( number_format( $factor, 2, '.', '' ), '0' ), '.' );
+	$phone  = '1' === $factor
+		? '(max-width: 399px) calc(100vw - 40px), (max-width: 600px) 90vw'
+		: sprintf( '(max-width: 399px) calc((100vw - 40px) * %1$s), (max-width: 600px) calc(90vw * %1$s)', $factor );
+
+	$parts = array_map( 'trim', explode( ',', $sizes, 2 ) );
+	if ( 'auto' === strtolower( $parts[0] ) ) {
+		$sizes = 'auto, ' . $phone . ( isset( $parts[1] ) && '' !== $parts[1] ? ', ' . $parts[1] : '' );
+	} else {
+		$sizes = $phone . ', ' . $sizes;
+	}
+	$tags->set_attribute( 'sizes', $sizes );
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block_core/post-featured-image', 'field_and_vine_card_photo_sizes', 20, 2 );
 
 /**
  * Renders an entry photo's slot and any image's plan mark: the figure gets
