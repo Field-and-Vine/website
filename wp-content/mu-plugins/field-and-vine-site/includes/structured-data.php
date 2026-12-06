@@ -25,13 +25,15 @@ function field_and_vine_business_structured_data() {
 		'@id'         => home_url( '/#business' ),
 		'name'        => 'Field and Vine',
 		'legalName'   => 'Field and Vine Development Group LLC',
-		// The spellings people search, from Client Relationships' Online
-		// Presence Standards. They appear here only; the company's public
-		// name everywhere else stays Field and Vine.
+		// The spellings people search, and the logo's form on the building
+		// sign, from Client Relationships' Online Presence Standards. They
+		// appear here only; the company's public name everywhere else stays
+		// Field and Vine.
 		'alternateName' => array(
 			'Field and Vine Development Group',
 			'Field & Vine Development Group',
 			'Field + Vine Development Group',
+			'Field + Vine',
 		),
 		'description' => 'Custom homes and lake homes in Greater Kalamazoo and along the Southwest Michigan lakeshore.',
 		'url'         => home_url( '/' ),
